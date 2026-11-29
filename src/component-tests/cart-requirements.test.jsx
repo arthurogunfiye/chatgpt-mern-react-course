@@ -1,6 +1,12 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, test, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import App from '../App';
 
 beforeEach(() => {
@@ -211,7 +217,7 @@ describe('CART-004: Reset Cart', () => {
 
 // =====================================================================
 describe('CART-005: Search/filter/sort regression', () => {
-  test('catalogue features work while the cart stays intact', () => {
+  test('catalogue features work while the cart stays intact', async () => {
     render(<App />);
     addToCart(MONITOR, 2);
     addToCart(KEYBOARD, 1);
@@ -220,11 +226,13 @@ describe('CART-005: Search/filter/sort regression', () => {
 
     // Search
     search('samsung');
-    expect(cardTitles()).toEqual([
-      'Samsung Monitor',
-      'Samsung Galaxy S26 Ultra',
-      'Samsung Galaxy Tab S12 Ultra'
-    ]);
+    await waitFor(() =>
+      expect(cardTitles()).toEqual([
+        'Samsung Monitor',
+        'Samsung Galaxy S26 Ultra',
+        'Samsung Galaxy Tab S12 Ultra'
+      ])
+    );
     expect(cartSnapshot()).toEqual(before);
 
     // Category filter
@@ -240,14 +248,16 @@ describe('CART-005: Search/filter/sort regression', () => {
 
     // No-match search
     search('zzz-no-such-product');
-    expect(
-      screen.getByText('No products match your search or filters.')
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getByText('No products match your search or filters.')
+      ).toBeInTheDocument()
+    );
     expect(cartSnapshot()).toEqual(before);
 
     // Clear filters restores the full catalogue, cart untouched
     fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }));
-    expect(cardTitles()).toHaveLength(16);
+    await waitFor(() => expect(cardTitles()).toHaveLength(16));
     expect(cartSnapshot()).toEqual(before);
 
     // Sort
@@ -262,6 +272,7 @@ describe('CART-005: Search/filter/sort regression', () => {
 
     // Adding from a filtered view updates the existing entry, not a duplicate
     search('monitor');
+    await waitFor(() => expect(cardTitles()).toEqual(['Samsung Monitor']));
     addToCart(MONITOR, 1);
     expect(cartEntries()).toEqual([
       { name: MONITOR, quantity: 3, subtotal: '£348.30' },

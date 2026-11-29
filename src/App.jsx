@@ -9,10 +9,12 @@ import { CartProvider, useCart } from './context/CartContext';
 import { testProducts } from './data/sampleProducts';
 import useSearchTerm from './hooks/useSearchTerm';
 import selectVisibleProducts from './utils/selectVisibleProducts';
+import useDebouncedValue from './hooks/useDebouncedValue';
 
 function AppContent() {
   const { cartItems, dispatch } = useCart();
   const { searchTerm, updateSearch, clearSearch } = useSearchTerm();
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
   const [category, setCategory] = useState('all');
   const [inStockOnly, setInStockOnly] = useState(false);
   const [onSaleOnly, setOnSaleOnly] = useState(false);
@@ -94,7 +96,7 @@ function AppContent() {
   }
 
   const filters = {
-    searchTerm,
+    searchTerm: debouncedSearchTerm,
     category,
     inStockOnly,
     onSaleOnly,

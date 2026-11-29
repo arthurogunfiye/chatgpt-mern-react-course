@@ -1,5 +1,11 @@
-import { describe, test, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from '@testing-library/react';
+import { beforeEach, describe, expect, test } from 'vitest';
 import App from '../App';
 import { testProducts } from '../data/sampleProducts';
 
@@ -78,15 +84,18 @@ describe('STATE-003: Out-of-stock protection', () => {
 });
 
 describe('STATE-004: Mixed-case search with spaces', () => {
-  test('"  sAmSuNg  " returns exactly the three Samsung products', () => {
+  test('"  sAmSuNg  " returns exactly the three Samsung products', async () => {
     render(<App />);
     search('  sAmSuNg  ');
     expect(searchBox()).toHaveValue('  sAmSuNg  ');
-    expect(cardTitles()).toEqual([
-      'Samsung Monitor',
-      'Samsung Galaxy S26 Ultra',
-      'Samsung Galaxy Tab S12 Ultra'
-    ]);
+    await waitFor(() =>
+      expect(cardTitles()).toEqual([
+        'Samsung Monitor',
+        'Samsung Galaxy S26 Ultra',
+        'Samsung Galaxy Tab S12 Ultra'
+      ])
+    );
+
     expect(
       screen.queryByText('No products match your search or filters.')
     ).toBeNull();
@@ -94,10 +103,10 @@ describe('STATE-004: Mixed-case search with spaces', () => {
 });
 
 describe('STATE-005: No matches and search recovery', () => {
-  test('empty message appears, then clearing restores 16 products', () => {
+  test('empty message appears, then clearing restores 16 products', async () => {
     render(<App />);
     search('xyz-no-such-product');
-    expect(cards()).toHaveLength(0);
+    await waitFor(() => expect(cards()).toHaveLength(0));
     expect(
       screen.getByText('No products match your search or filters.')
     ).toBeInTheDocument();
@@ -105,7 +114,7 @@ describe('STATE-005: No matches and search recovery', () => {
     expect(screen.queryByText('There are no products available.')).toBeNull();
 
     search('');
-    expect(cards()).toHaveLength(16);
+    await waitFor(() => expect(cards()).toHaveLength(16));
     expect(
       screen.queryByText('No products match your search or filters.')
     ).toBeNull();
@@ -143,9 +152,10 @@ describe('STATE-006: Reset Cart regression', () => {
     }
   );
 
-  test('reset does not clear the search term or filtered results', () => {
+  test('reset does not clear the search term or filtered results', async () => {
     render(<App />);
     search('samsung');
+    await waitFor(() => expect(cards()).toHaveLength(3));
     fireEvent.click(addButtonFor('Samsung Monitor'));
     expectCart(1);
     fireEvent.click(

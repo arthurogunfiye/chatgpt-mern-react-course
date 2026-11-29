@@ -1,8 +1,18 @@
-import { describe, test, expect } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { describe, test, expect, beforeEach } from 'vitest';
+import {
+  render,
+  screen,
+  fireEvent,
+  within,
+  waitFor
+} from '@testing-library/react';
 import App from '../App';
 import { testProducts } from '../data/sampleProducts';
 import selectVisibleProducts from '../utils/selectVisibleProducts';
+
+beforeEach(() => {
+  localStorage.removeItem('mystore-cart');
+});
 
 // ---------- helpers (same conventions as state.test.jsx) ----------
 const cards = () => document.querySelectorAll('article.product-card');
@@ -125,15 +135,17 @@ describe('FILTER-003: Sale filtering', () => {
 
 // ---------- FILTER-004 ----------
 describe('FILTER-004: Combined filters', () => {
-  test('Samsung + Smartphones + in-stock + on-sale returns only Samsung Galaxy S26 Ultra', () => {
+  test('Samsung + Smartphones + in-stock + on-sale returns only Samsung Galaxy S26 Ultra', async () => {
     render(<App />);
 
     search('Samsung');
-    expect(cardTitles()).toEqual([
-      'Samsung Monitor',
-      'Samsung Galaxy S26 Ultra',
-      'Samsung Galaxy Tab S12 Ultra'
-    ]);
+    await waitFor(() =>
+      expect(cardTitles()).toEqual([
+        'Samsung Monitor',
+        'Samsung Galaxy S26 Ultra',
+        'Samsung Galaxy Tab S12 Ultra'
+      ])
+    );
 
     pickCategory('Smartphones');
     expect(cards()).toHaveLength(1);
@@ -151,9 +163,18 @@ describe('FILTER-004: Combined filters', () => {
     expect(within(card).getByRole('button')).toBeEnabled();
   });
 
-  test('filters combine with AND: Samsung + Tablets + in-stock + on-sale has no matches', () => {
+  test('filters combine with AND: Samsung + Tablets + in-stock + on-sale has no matches', async () => {
     render(<App />);
     search('Samsung');
+
+    await waitFor(() =>
+      expect(cardTitles()).toEqual([
+        'Samsung Monitor',
+        'Samsung Galaxy S26 Ultra',
+        'Samsung Galaxy Tab S12 Ultra'
+      ])
+    );
+
     fireEvent.click(inStockBox());
     fireEvent.click(onSaleBox());
     pickCategory('Tablets');
@@ -242,7 +263,7 @@ describe('FILTER-005: Sorting and reset regression', () => {
     expect(testProducts).toEqual(before);
   });
 
-  test('Clear Filters resets every control and leaves the cart unchanged', () => {
+  test('Clear Filters resets every control and leaves the cart unchanged', async () => {
     render(<App />);
     const monitor = screen
       .getByRole('heading', { level: 3, name: 'Samsung Monitor' })
@@ -252,6 +273,12 @@ describe('FILTER-005: Sorting and reset regression', () => {
     expectCart(2);
 
     search('apple');
+    await waitFor(() => {
+      expect(cards()).toHaveLength(2);
+      expect(cardTitles()).toContain('Apple iPad Air');
+      expect(cardTitles()).toContain('Apple iPhone 18 Pro');
+    });
+
     pickCategory('Tablets');
     fireEvent.click(inStockBox());
     fireEvent.click(onSaleBox());
@@ -261,6 +288,7 @@ describe('FILTER-005: Sorting and reset regression', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }));
 
     expectDefaultFilterState();
+    await waitFor(() => expect(cardTitles()).toEqual(sourceOrder));
     expect(cardTitles()).toEqual(sourceOrder);
     expect(screen.queryByText(NO_MATCH)).toBeNull();
     expectCart(2);
@@ -331,15 +359,17 @@ describe('FILTER-006: Alphabetical (A-Z) ordering', () => {
     ]);
   });
 
-  test('A-Z is applied after search filtering', () => {
+  test('A-Z is applied after search filtering', async () => {
     render(<App />);
     pickSort('a-z');
     search('samsung');
-    expect(cardTitles()).toEqual([
-      'Samsung Galaxy S26 Ultra',
-      'Samsung Galaxy Tab S12 Ultra',
-      'Samsung Monitor'
-    ]);
+    await waitFor(() =>
+      expect(cardTitles()).toEqual([
+        'Samsung Galaxy S26 Ultra',
+        'Samsung Galaxy Tab S12 Ultra',
+        'Samsung Monitor'
+      ])
+    );
   });
 
   test('switching back to Default Order restores source order', () => {
