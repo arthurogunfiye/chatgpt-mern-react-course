@@ -413,3 +413,34 @@ describe('MyStore cartReducer', () => {
     expect(result).toBe(originalCart);
   });
 });
+
+describe('cartReducer — API catalogue compatibility', () => {
+  it('adds a valid product from the active API catalogue', () => {
+    const apiProduct = {
+      id: 9999,
+      name: 'Wireless Headphones',
+      price: 120,
+      category: 'audio',
+      quantity: 3,
+      inStock: true,
+      onSale: false,
+      discount: 0
+    };
+
+    const activeProducts = [apiProduct];
+
+    const initialState = [];
+
+    const result = cartReducer(initialState, {
+      type: 'ADD_ITEM',
+      payload: apiProduct,
+      catalogue: activeProducts
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe(9999);
+    expect(result[0].name).toBe('Wireless Headphones');
+    expect(result[0].quantity).toBe(1);
+    expect(result[0].price).toBe(120);
+  });
+});
