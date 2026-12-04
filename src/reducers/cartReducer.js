@@ -1,4 +1,3 @@
-import { testProducts } from '../data/sampleProducts';
 import getSalePrice from '../utils/getSalePrice';
 
 export const initialCart = [];
@@ -11,9 +10,15 @@ export function cartReducer(state, action) {
       // If an action is dispatched without a payload, it will throw a TypeError
       if (!product || typeof product !== 'object') return state;
 
-      // TODO 1:
+      // Read catalogue from action.catalogue.
+      // If catalogue is not an array, return the original state.
+      const catalogue = action.catalogue;
+      if (!Array.isArray(catalogue)) return state;
+
+      // Find the matching product in the supplied catalogue.
+      const selectedProduct = catalogue.find(pdt => pdt.id === product.id);
+
       // Reject invalid, unknown or out-of-stock products.
-      const selectedProduct = testProducts.find(pdt => pdt.id === product.id);
 
       if (
         !selectedProduct ||
@@ -60,16 +65,18 @@ export function cartReducer(state, action) {
     case 'INCREASE_QUANTITY': {
       const productId = action.payload;
 
-      // Find the product in testProducts catalogue.
-      const selectedProduct = testProducts.find(
-        product => product.id === productId
-      );
+      // Read catalogue from action.catalogue.
+      // If catalogue is not an array, return the original state.
+      const catalogue = action.catalogue;
+      if (!Array.isArray(catalogue)) return state;
+
+      const selectedProduct = catalogue.find(pdt => pdt.id === productId);
 
       // Reject unknown or unavailable products.
       if (
         !selectedProduct ||
         !selectedProduct.inStock ||
-        selectedProduct.quantity === 0
+        selectedProduct.quantity <= 0
       )
         return state;
 

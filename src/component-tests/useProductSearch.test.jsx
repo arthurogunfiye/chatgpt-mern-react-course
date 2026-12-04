@@ -1,8 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-
-import useProductSearch from './useProductSearch';
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchProducts } from '../api/products';
+import useProductSearch from '../hooks/useProductSearch';
 
 // Replace the real API function with a mock.
 vi.mock('../api/products', () => ({

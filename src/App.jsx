@@ -36,7 +36,8 @@ function AppContent() {
 
     dispatch({
       type: 'ADD_ITEM',
-      payload: selectedProduct
+      payload: selectedProduct,
+      catalogue: testProducts
     });
   }
 
@@ -77,7 +78,8 @@ function AppContent() {
   function increaseCartItemQuantity(productId) {
     dispatch({
       type: 'INCREASE_QUANTITY',
-      payload: productId
+      payload: productId,
+      catalogue: testProducts
     });
   }
 

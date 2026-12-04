@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { cartReducer, initialCart } from '../reducers/cartReducer';
+import { describe, expect, it } from 'vitest';
 import { testProducts } from '../data/sampleProducts';
+import { cartReducer, initialCart } from '../reducers/cartReducer';
 
 describe('MyStore cartReducer', () => {
   it('starts with an empty cart', () => {
@@ -18,7 +18,8 @@ describe('MyStore cartReducer', () => {
 
     const result = cartReducer(initialCart, {
       type: 'ADD_ITEM',
-      payload: selectedProduct
+      payload: selectedProduct,
+      catalogue: testProducts
     });
 
     expect(result).toHaveLength(1);
@@ -40,7 +41,8 @@ describe('MyStore cartReducer', () => {
     // Store the result in a variable named firstCart.
     const firstCart = cartReducer(initialCart, {
       type: 'ADD_ITEM',
-      payload: selectedProduct
+      payload: selectedProduct,
+      catalogue: testProducts
     });
 
     // ACT 2:
@@ -49,7 +51,8 @@ describe('MyStore cartReducer', () => {
     // Store the result in a variable named secondCart.
     const secondCart = cartReducer(firstCart, {
       type: 'ADD_ITEM',
-      payload: selectedProduct
+      payload: selectedProduct,
+      catalogue: testProducts
     });
 
     // ASSERT:
@@ -80,7 +83,8 @@ describe('MyStore cartReducer', () => {
     for (let i = 0; i < 8; i++) {
       currentCart = cartReducer(currentCart, {
         type: 'ADD_ITEM',
-        payload: selectedProduct
+        payload: selectedProduct,
+        catalogue: testProducts
       });
     }
 
@@ -100,7 +104,8 @@ describe('MyStore cartReducer', () => {
 
     const result = cartReducer(currentCart, {
       type: 'ADD_ITEM',
-      payload: selectedProduct
+      payload: selectedProduct,
+      catalogue: testProducts
     });
 
     expect(result).toStrictEqual(cartAtLimit);
@@ -109,7 +114,8 @@ describe('MyStore cartReducer', () => {
 
   it('does not add item with no payload', () => {
     const result = cartReducer(initialCart, {
-      type: 'ADD_ITEM'
+      type: 'ADD_ITEM',
+      catalogue: testProducts
     });
 
     expect(result.length).toBe(0);
@@ -129,7 +135,8 @@ describe('MyStore cartReducer', () => {
 
     const result = cartReducer(initialCart, {
       type: 'ADD_ITEM',
-      payload: productWithUnknownId
+      payload: productWithUnknownId,
+      catalogue: testProducts
     });
 
     expect(result.length).toBe(0);
@@ -145,7 +152,8 @@ describe('MyStore cartReducer', () => {
 
     const result = cartReducer(initialCart, {
       type: 'ADD_ITEM',
-      payload: outOfStockProduct
+      payload: outOfStockProduct,
+      catalogue: testProducts
     });
 
     expect(result.length).toBe(0);
@@ -167,7 +175,8 @@ describe('MyStore cartReducer', () => {
 
     const updatedCart = cartReducer(originalCart, {
       type: 'INCREASE_QUANTITY',
-      payload: 104
+      payload: 104,
+      catalogue: testProducts
     });
 
     expect(updatedCart[0].quantity).toBe(3);
@@ -188,7 +197,8 @@ describe('MyStore cartReducer', () => {
 
     const result = cartReducer(originalCart, {
       type: 'INCREASE_QUANTITY',
-      payload: 103
+      payload: 103,
+      catalogue: testProducts
     });
 
     expect(result[0].quantity).toBe(8);
@@ -215,7 +225,8 @@ describe('MyStore cartReducer', () => {
     // but not in this cart.
     const result = cartReducer(originalCart, {
       type: 'INCREASE_QUANTITY',
-      payload: 103
+      payload: 103,
+      catalogue: testProducts
     });
 
     // TODO 2:
@@ -442,5 +453,145 @@ describe('cartReducer — API catalogue compatibility', () => {
     expect(result[0].name).toBe('Wireless Headphones');
     expect(result[0].quantity).toBe(1);
     expect(result[0].price).toBe(120);
+  });
+
+  it('increases an API product quantity using the active catalogue', () => {
+    const apiProduct = {
+      id: 9999,
+      name: 'Wireless Headphones',
+      price: 120,
+      category: 'audio',
+      quantity: 3,
+      inStock: true,
+      onSale: false,
+      discount: 0
+    };
+
+    const activeProducts = [apiProduct];
+
+    const originalCart = [
+      {
+        id: 9999,
+        name: 'Wireless Headphones',
+        price: 120,
+        originalPrice: 120,
+        quantity: 1
+      }
+    ];
+
+    const result = cartReducer(originalCart, {
+      type: 'INCREASE_QUANTITY',
+      payload: 9999,
+      catalogue: activeProducts
+    });
+
+    expect(result.length).toBe(1);
+    expect(result[0].quantity).toBe(2);
+    expect(originalCart[0].quantity).toBe(1);
+    expect(result).not.toBe(originalCart);
+    expect(result[0]).not.toBe(originalCart[0]);
+  });
+
+  it('does not increase API product quantity beyond stock', () => {
+    const apiProduct = {
+      id: 9999,
+      name: 'Wireless Headphones',
+      price: 120,
+      category: 'audio',
+      quantity: 3,
+      inStock: true,
+      onSale: false,
+      discount: 0
+    };
+
+    const activeProducts = [apiProduct];
+
+    const originalCart = [
+      {
+        id: 9999,
+        name: 'Wireless Headphones',
+        price: 120,
+        originalPrice: 120,
+        quantity: 3
+      }
+    ];
+
+    // TODO 1:
+    // Dispatch INCREASE_QUANTITY.
+    // Use product ID 9999 and activeProducts.
+    const result = cartReducer(originalCart, {
+      type: 'INCREASE_QUANTITY',
+      payload: 9999,
+      catalogue: activeProducts
+    });
+
+    expect(result).toHaveLength(1);
+
+    // The reducer must not exceed the stock limit.
+    expect(result[0].quantity).toBe(3);
+
+    // A rejected increase must return the existing state.
+    expect(result).toBe(originalCart);
+
+    // The original cart must remain unchanged.
+    expect(originalCart[0].quantity).toBe(3);
+  });
+
+  it('rejects ADD_ITEM when catalogue is missing', () => {
+    const selectedProduct = testProducts.find(product => product.id === 104);
+
+    const originalCart = [];
+
+    // TODO 1:
+    // Dispatch ADD_ITEM with selectedProduct.
+    // Deliberately OMIT catalogue.
+    const result = cartReducer(originalCart, {
+      type: 'ADD_ITEM',
+      payload: selectedProduct
+    });
+
+    // TODO 2:
+    // Verify the reducer returns the same
+    // originalCart reference.
+    expect(result).toBe(originalCart);
+
+    // TODO 3:
+    // Verify the cart remains empty.
+    expect(result).toHaveLength(0);
+  });
+
+  it('rejects INCREASE_QUANTITY when catalogue is missing', () => {
+    const originalCart = [
+      {
+        id: 104,
+        name: 'Samsung Monitor',
+        price: 116.1,
+        originalPrice: 129,
+        quantity: 1
+      }
+    ];
+
+    // TODO 1:
+    // Dispatch INCREASE_QUANTITY.
+    // Use product ID 104.
+    // Deliberately OMIT catalogue.
+    const result = cartReducer(originalCart, {
+      type: 'INCREASE_QUANTITY',
+      payload: 104
+    });
+
+    // TODO 2:
+    // Verify the returned cart is the
+    // same reference as originalCart.
+    expect(result).toBe(originalCart);
+
+    // TODO 3:
+    // Verify the resulting quantity
+    // remains 1.
+    expect(result[0].quantity).toBe(1);
+
+    // TODO 4:
+    // Verify originalCart is unchanged.
+    expect(originalCart[0].quantity).toBe(1);
   });
 });
