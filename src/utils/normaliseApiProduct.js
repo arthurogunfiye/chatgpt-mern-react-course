@@ -18,6 +18,7 @@ export default function normaliseApiProduct(apiProduct) {
   const discount =
     typeof discountPercentage === 'number' &&
     Number.isFinite(discountPercentage) &&
+    discountPercentage <= 100 &&
     discountPercentage > 0
       ? discountPercentage
       : 0;

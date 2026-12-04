@@ -594,4 +594,74 @@ describe('cartReducer — API catalogue compatibility', () => {
     // Verify originalCart is unchanged.
     expect(originalCart[0].quantity).toBe(1);
   });
+
+  it.each([
+    ['null', null],
+    ['plain object', {}],
+    ['string', 'products'],
+    ['empty array', []]
+  ])('rejects ADD_ITEM with a %s catalogue', (_description, catalogue) => {
+    const product = {
+      id: 9999,
+      name: 'Wireless Headphones',
+      price: 120,
+      quantity: 3,
+      inStock: true,
+      onSale: false,
+      discount: 0
+    };
+
+    const originalCart = [];
+
+    // TODO 1:
+    // Dispatch ADD_ITEM with product
+    // and the catalogue parameter.
+    const result = cartReducer(originalCart, {
+      type: 'ADD_ITEM',
+      payload: product,
+      catalogue
+    });
+
+    // TODO 2:
+    // Assert the returned cart is the
+    // same reference as originalCart.
+    expect(result).toBe(originalCart);
+
+    // TODO 3:
+    // Assert that the cart remains empty.
+    expect(result).toHaveLength(0);
+  });
+
+  it.each([
+    ['null', null],
+    ['plain object', {}],
+    ['string', 'products'],
+    ['empty array', []]
+  ])(
+    'rejects INCREASE_QUANTITY with a %s catalogue',
+    (_description, catalogue) => {
+      const originalCart = [
+        {
+          id: 9999,
+          name: 'Wireless Headphones',
+          price: 120,
+          originalPrice: 120,
+          quantity: 1
+        }
+      ];
+
+      const result = cartReducer(originalCart, {
+        type: 'INCREASE_QUANTITY',
+        payload: 9999,
+        catalogue
+      });
+
+      // A rejected increase must return the existing state.
+      expect(result).toBe(originalCart);
+
+      // Quantity must stay at 1 in both result and original.
+      expect(result[0].quantity).toBe(1);
+      expect(originalCart[0].quantity).toBe(1);
+    }
+  );
 });

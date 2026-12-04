@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CartProvider, useCart } from '../context/CartContext';
+import { testProducts } from '../data/sampleProducts';
 
 function CartDisplay() {
   const { cartItems } = useCart();
@@ -19,7 +20,8 @@ function AddButton() {
       payload: {
         id: 104,
         name: 'Samsung Monitor'
-      }
+      },
+      catalogue: testProducts
     });
   }
 
