@@ -1,3 +1,5 @@
+import formatCategoryLabel from '../utils/formatCategoryLabels';
+
 const ProductFilters = ({
   category,
   inStockOnly,
@@ -11,6 +13,10 @@ const ProductFilters = ({
   visibleProducts,
   allProducts
 }) => {
+  const categories = [
+    ...new Set(allProducts.map(product => product.category).filter(Boolean))
+  ];
+
   return (
     <div className='product-filters'>
       <label htmlFor='category-filter'>Category</label>
@@ -21,10 +27,12 @@ const ProductFilters = ({
         onChange={event => onCategoryChange(event.target.value)}
       >
         <option value='all'>All Categories</option>
-        <option value='Laptops'>Laptops</option>
-        <option value='Accessories'>Accessories</option>
-        <option value='Smartphones'>Smartphones</option>
-        <option value='Tablets'>Tablets</option>
+
+        {categories.map(category => (
+          <option key={category} value={category}>
+            {formatCategoryLabel(category)}
+          </option>
+        ))}
       </select>
 
       <label>

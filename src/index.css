@@ -308,6 +308,10 @@ p {
   cursor: not-allowed;
 }
 
+.product-category {
+  text-transform: capitalize;
+}
+
 .sale-badge {
   position: absolute;
   top: 12px;
@@ -371,6 +375,10 @@ p {
   min-height: 44px;
   border: 1px solid var(--border);
   border-radius: 6px;
+}
+
+#category-filter option {
+  text-transform: capitalize;
 }
 
 /* ==============

@@ -1,11 +1,11 @@
-import { describe, test, expect, beforeEach } from 'vitest';
 import {
+  fireEvent,
   render,
   screen,
-  fireEvent,
-  within,
-  waitFor
+  waitFor,
+  within
 } from '@testing-library/react';
+import { beforeEach, describe, expect, test } from 'vitest';
 import App from '../App';
 import { testProducts } from '../data/sampleProducts';
 import selectVisibleProducts from '../utils/selectVisibleProducts';

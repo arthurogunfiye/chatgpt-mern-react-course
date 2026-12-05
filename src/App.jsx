@@ -7,11 +7,11 @@ import ProductFilters from './components/ProductFilters';
 import SearchBar from './components/SearchBar';
 import { CartProvider, useCart } from './context/CartContext';
 import { testProducts } from './data/sampleProducts';
+import useDebouncedValue from './hooks/useDebouncedValue';
 import useSearchTerm from './hooks/useSearchTerm';
 import selectVisibleProducts from './utils/selectVisibleProducts';
-import useDebouncedValue from './hooks/useDebouncedValue';
 
-function AppContent() {
+export function AppContent({ activeProducts }) {
   const { cartItems, dispatch } = useCart();
   const { searchTerm, updateSearch, clearSearch } = useSearchTerm();
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
@@ -21,7 +21,7 @@ function AppContent() {
   const [sortOrder, setSortOrder] = useState('default');
 
   function handleAddToCart(productId) {
-    const selectedProduct = testProducts.find(
+    const selectedProduct = activeProducts.find(
       product => product.id === productId
     );
 
@@ -37,7 +37,7 @@ function AppContent() {
     dispatch({
       type: 'ADD_ITEM',
       payload: selectedProduct,
-      catalogue: testProducts
+      catalogue: activeProducts
     });
   }
 
@@ -46,7 +46,7 @@ function AppContent() {
   }
 
   function getAvailableQuantity(productId) {
-    const product = testProducts.find(product => product.id === productId);
+    const product = activeProducts.find(product => product.id === productId);
 
     if (!product) return 0;
 
@@ -79,7 +79,7 @@ function AppContent() {
     dispatch({
       type: 'INCREASE_QUANTITY',
       payload: productId,
-      catalogue: testProducts
+      catalogue: activeProducts
     });
   }
 
@@ -105,7 +105,7 @@ function AppContent() {
     sortOrder
   };
 
-  const visibleProducts = selectVisibleProducts(testProducts, filters);
+  const visibleProducts = selectVisibleProducts(activeProducts, filters);
 
   return (
     <>
@@ -123,11 +123,11 @@ function AppContent() {
           onSortChange={setSortOrder}
           onClearFilters={handleClearFilters}
           visibleProducts={visibleProducts}
-          allProducts={testProducts}
+          allProducts={activeProducts}
         />
         <ProductCatalogue
           visibleProducts={visibleProducts}
-          allProducts={testProducts}
+          allProducts={activeProducts}
           onAddToCart={handleAddToCart}
           getAvailableQuantity={getAvailableQuantity}
         />
@@ -149,7 +149,7 @@ function AppContent() {
 function App() {
   return (
     <CartProvider>
-      <AppContent />
+      <AppContent activeProducts={testProducts} />
     </CartProvider>
   );
 }
