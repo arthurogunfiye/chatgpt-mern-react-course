@@ -9,9 +9,10 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import App from '../App';
 import { testProducts } from '../data/sampleProducts';
 import selectVisibleProducts from '../utils/selectVisibleProducts';
+import { CART_STORAGE_KEYS } from '../utils/storageKeys';
 
 beforeEach(() => {
-  localStorage.removeItem('mystore-cart');
+  localStorage.removeItem(CART_STORAGE_KEYS.static);
 });
 
 // ---------- helpers (same conventions as state.test.jsx) ----------

@@ -1,9 +1,10 @@
-import { describe, it, test, expect, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, test } from 'vitest';
 import loadSavedCart from '../utils/loadSavedCart';
+import { CART_STORAGE_KEYS } from '../utils/storageKeys';
 
 describe('loadSavedCart', () => {
   beforeEach(() => {
-    localStorage.removeItem('mystore-cart');
+    localStorage.removeItem(CART_STORAGE_KEYS.static);
   });
 
   it('returns initial cart when nothing is saved', () => {
@@ -28,7 +29,7 @@ describe('loadSavedCart', () => {
     // with quantity 2 and price 116.1.
     const cart = [{ id: 104, quantity: 2 }];
     const serialisedCart = JSON.stringify(cart);
-    localStorage.setItem('mystore-cart', serialisedCart);
+    localStorage.setItem(CART_STORAGE_KEYS.static, serialisedCart);
 
     const savedCart1 = loadSavedCart([]);
 
@@ -44,7 +45,7 @@ describe('loadSavedCart', () => {
     // Assert it returns [].
     const initialCart = [];
     const invalidJsonStr = '{ "id": 104, "quantity": 2 ';
-    localStorage.setItem('mystore-cart', invalidJsonStr);
+    localStorage.setItem(CART_STORAGE_KEYS.static, invalidJsonStr);
 
     const savedCart2 = loadSavedCart(initialCart);
 
@@ -57,7 +58,7 @@ describe('loadSavedCart', () => {
       { id: 104, quantity: 2 }
     ];
     const serialisedCart = JSON.stringify(cart);
-    localStorage.setItem('mystore-cart', serialisedCart);
+    localStorage.setItem(CART_STORAGE_KEYS.static, serialisedCart);
 
     const savedCart3 = loadSavedCart([]);
 
@@ -71,7 +72,7 @@ describe('loadSavedCart', () => {
       { id: 104, quantity: 3 }
     ];
     const serialisedCart = JSON.stringify(cart);
-    localStorage.setItem('mystore-cart', serialisedCart);
+    localStorage.setItem(CART_STORAGE_KEYS.static, serialisedCart);
 
     const savedCart4 = loadSavedCart([]);
 
@@ -86,7 +87,10 @@ describe('loadSavedCart', () => {
     // Store the following object as JSON:
     // { id: 104, quantity: 2 }
     const invalidCartJson = { id: 104, quantity: 2 };
-    localStorage.setItem('mystore-cart', JSON.stringify(invalidCartJson));
+    localStorage.setItem(
+      CART_STORAGE_KEYS.static,
+      JSON.stringify(invalidCartJson)
+    );
 
     // TODO 2:
     // Call loadSavedCart(initialCart).
@@ -98,13 +102,13 @@ describe('loadSavedCart', () => {
   });
 
   afterEach(() => {
-    localStorage.removeItem('mystore-cart');
+    localStorage.removeItem(CART_STORAGE_KEYS.static);
   });
 });
 
 describe('loadSavedCart() — storage key and catalogue options', () => {
-  const STATIC_KEY = 'mystore-cart';
-  const API_KEY = 'mystore-api-cart';
+  const STATIC_KEY = CART_STORAGE_KEYS.static;
+  const API_KEY = CART_STORAGE_KEYS.api;
 
   // ID 9001 does not exist in testProducts, so it can only be restored
   // when the custom catalogue is actually used.
@@ -155,7 +159,10 @@ describe('loadSavedCart() — storage key and catalogue options', () => {
   });
 
   test('W9D4-TC-038: with a custom storage key, reads mystore-api-cart and not the static cart key', () => {
-    localStorage.setItem(STATIC_KEY, JSON.stringify([{ id: 104, quantity: 2 }]));
+    localStorage.setItem(
+      STATIC_KEY,
+      JSON.stringify([{ id: 104, quantity: 2 }])
+    );
     localStorage.setItem(API_KEY, JSON.stringify([{ id: 104, quantity: 5 }]));
 
     const result = loadSavedCart([], { storageKey: API_KEY });

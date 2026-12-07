@@ -8,9 +8,10 @@ import {
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import App from '../App';
+import { CART_STORAGE_KEYS } from '../utils/storageKeys';
 
 beforeEach(() => {
-  localStorage.removeItem('mystore-cart');
+  localStorage.removeItem(CART_STORAGE_KEYS.static);
 });
 
 // ---------- product fixtures (prices from sampleProducts + getSalePrice) ----------

@@ -1,12 +1,13 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
 import { cartReducer, initialCart } from '../reducers/cartReducer';
 import loadSavedCart from '../utils/loadSavedCart';
+import { CART_STORAGE_KEYS } from '../utils/storageKeys';
 
 const CartContext = createContext(null);
 
 export function CartProvider({
   children,
-  storageKey = 'mystore-cart',
+  storageKey = CART_STORAGE_KEYS.static,
   catalogue
 }) {
   const [cartItems, dispatch] = useReducer(cartReducer, initialCart, initial =>

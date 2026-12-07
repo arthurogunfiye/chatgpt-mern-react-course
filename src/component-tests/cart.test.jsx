@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test } from 'vitest';
 import App from '../App';
+import { CART_STORAGE_KEYS } from '../utils/storageKeys';
 
 beforeEach(() => {
-  localStorage.removeItem('mystore-cart');
+  localStorage.removeItem(CART_STORAGE_KEYS.static);
 });
 
 const expectCart = n =>

@@ -3,8 +3,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { CartProvider, useCart } from '../context/CartContext';
 import { testProducts } from '../data/sampleProducts';
 import normaliseApiProduct from '../utils/normaliseApiProduct';
+import { CART_STORAGE_KEYS } from '../utils/storageKeys';
 
-const DEFAULT_KEY = 'mystore-cart';
+const DEFAULT_KEY = CART_STORAGE_KEYS.static;
 const CUSTOM_KEY = 'test-cart-key';
 
 function CartDisplay() {
@@ -142,7 +143,13 @@ describe('CartContext integration', () => {
     localStorage.setItem(
       CUSTOM_KEY,
       JSON.stringify([
-        { id: 1, name: 'Old Mouse Name', price: 1, originalPrice: 1, quantity: 2 }
+        {
+          id: 1,
+          name: 'Old Mouse Name',
+          price: 1,
+          originalPrice: 1,
+          quantity: 2
+        }
       ])
     );
 

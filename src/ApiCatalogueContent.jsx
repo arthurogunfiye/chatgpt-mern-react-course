@@ -1,25 +1,24 @@
 import useProductSearch from './hooks/useProductSearch';
 import normaliseApiProduct from './utils/normaliseApiProduct';
 import { AppContent } from './App';
+import { CartProvider } from './context/CartContext';
+import { CART_STORAGE_KEYS } from './utils/storageKeys';
 
 export default function ApiCatalogueContent() {
-  // TODO 1:
   // Call useProductSearch().
   // Destructure products, status, error and retry.
   const { products, status, error, retry } = useProductSearch();
-  // TODO 2:
+
   // Transform products using .map()
   // and normaliseApiProduct().
-  const normalisedProducts = products.map(product =>
-    normaliseApiProduct(product)
-  );
-  // TODO 3:
+  const normalisedProducts = products.map(normaliseApiProduct);
+
   // If status is 'loading', display
   // an accessible loading message.
   if (status === 'loading') {
     return <p role='status'>Loading products...</p>;
   }
-  // TODO 4:
+
   // If status is 'error', display
   // the error and a Retry button.
   if (status === 'error') {
@@ -32,16 +31,26 @@ export default function ApiCatalogueContent() {
       </>
     );
   }
-  // TODO 5:
+
   // If status is 'success' and the
   // normalised array is empty,
   // display "No products available."
   if (status === 'success' && normalisedProducts.length === 0) {
     return <p>No products available.</p>;
   }
-  // TODO 6:
+
+  // Wrap AppContent within CartProvider.
   // If products loaded successfully,
   // return AppContent with the
   // normalised products as activeProducts.
-  return <AppContent activeProducts={normalisedProducts} />;
+  // Mounted only after products load so the
+  // saved cart reconciles against the real catalogue.
+  return (
+    <CartProvider
+      storageKey={CART_STORAGE_KEYS.api}
+      catalogue={normalisedProducts}
+    >
+      <AppContent activeProducts={normalisedProducts} />
+    </CartProvider>
+  );
 }

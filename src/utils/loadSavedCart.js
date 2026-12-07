@@ -1,9 +1,10 @@
 import { testProducts } from '../data/sampleProducts';
 import reconcileCartItems from './reconcileCartItems';
+import { CART_STORAGE_KEYS } from './storageKeys';
 
 export default function loadSavedCart(
   initialCart,
-  { storageKey = 'mystore-cart', catalogue = testProducts } = {}
+  { storageKey = CART_STORAGE_KEYS.static, catalogue = testProducts } = {}
 ) {
   try {
     const savedJSON = localStorage.getItem(storageKey);

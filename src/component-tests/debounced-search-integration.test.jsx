@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import { CART_STORAGE_KEYS } from '../utils/storageKeys';
 
 beforeEach(() => {
-  localStorage.removeItem('mystore-cart');
+  localStorage.removeItem(CART_STORAGE_KEYS.static);
   vi.useFakeTimers();
 });
 
@@ -62,7 +63,7 @@ const cartSnapshot = () => ({
   entries: cartEntries(),
   total: document.querySelector('#cart-total')?.textContent ?? null,
   counts: screen.getAllByRole('status').map(counter => counter.textContent),
-  saved: localStorage.getItem('mystore-cart')
+  saved: localStorage.getItem(CART_STORAGE_KEYS.static)
 });
 
 const SAMSUNG_PRODUCTS = [
@@ -175,7 +176,7 @@ describe('D2: Debounced Search Integration', () => {
 
     // TODO 9: Cart and persisted data are identical to the baseline.
     expect(cartSnapshot()).toEqual(baseline);
-    expect(localStorage.getItem('mystore-cart')).toBe(baseline.saved);
+    expect(localStorage.getItem(CART_STORAGE_KEYS.static)).toBe(baseline.saved);
 
     // D1-TC-005 step 5: simulate a browser refresh after all the searching.
     // React state is discarded; only localStorage survives into the new App.
