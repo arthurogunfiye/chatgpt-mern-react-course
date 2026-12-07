@@ -1,7 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CartProvider, useCart } from '../context/CartContext';
 import { testProducts } from '../data/sampleProducts';
+import normaliseApiProduct from '../utils/normaliseApiProduct';
+
+const DEFAULT_KEY = 'mystore-cart';
+const CUSTOM_KEY = 'test-cart-key';
 
 function CartDisplay() {
   const { cartItems } = useCart();
@@ -32,12 +36,31 @@ function AddButton() {
   );
 }
 
+function CartItemsList() {
+  const { cartItems } = useCart();
+
+  return (
+    <ul>
+      {cartItems.map(item => (
+        <li key={item.id}>
+          {item.name} x{item.quantity} @ {item.price}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function UnwrappedConsumer() {
   useCart();
   return <p>Unwrapped consumer</p>;
 }
 
 describe('CartContext integration', () => {
+  beforeEach(() => {
+    localStorage.removeItem(DEFAULT_KEY);
+    localStorage.removeItem(CUSTOM_KEY);
+  });
+
   it('starts with an empty cart', () => {
     // TODO 1:
     // Render CartDisplay inside CartProvider.
@@ -76,5 +99,73 @@ describe('CartContext integration', () => {
     expect(() => {
       render(<UnwrappedConsumer />);
     }).toThrow('useCart hook has to be used within CartProvider');
+  });
+
+  it('saves the cart under the custom storageKey', () => {
+    render(
+      <CartProvider storageKey={CUSTOM_KEY} catalogue={testProducts}>
+        <CartDisplay />
+        <AddButton />
+      </CartProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Monitor' }));
+
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_KEY));
+    expect(saved).toEqual([
+      {
+        id: 104,
+        name: 'Samsung Monitor',
+        price: 116.1, // 129 with the 10% discount
+        originalPrice: 129,
+        quantity: 1
+      }
+    ]);
+
+    // Nothing should leak into the default key.
+    expect(localStorage.getItem(DEFAULT_KEY)).toBeNull();
+  });
+
+  it('restores a saved API product against the supplied catalogue', () => {
+    const apiCatalogue = [
+      normaliseApiProduct({
+        id: 1,
+        title: 'Wireless Mouse',
+        price: 50,
+        category: 'electronics',
+        stock: 5,
+        discountPercentage: 10
+      })
+    ];
+
+    // Stale name and price: reconciliation must replace them with catalogue values.
+    localStorage.setItem(
+      CUSTOM_KEY,
+      JSON.stringify([
+        { id: 1, name: 'Old Mouse Name', price: 1, originalPrice: 1, quantity: 2 }
+      ])
+    );
+
+    render(
+      <CartProvider storageKey={CUSTOM_KEY} catalogue={apiCatalogue}>
+        <CartItemsList />
+      </CartProvider>
+    );
+
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('Wireless Mouse x2 @ 45');
+    expect(screen.queryByText(/Old Mouse Name/)).not.toBeInTheDocument();
+
+    // The reconciled cart is written back under the same key.
+    expect(JSON.parse(localStorage.getItem(CUSTOM_KEY))).toEqual([
+      {
+        id: 1,
+        name: 'Wireless Mouse',
+        price: 45,
+        originalPrice: 50,
+        quantity: 2
+      }
+    ]);
   });
 });

@@ -4,16 +4,18 @@ import loadSavedCart from '../utils/loadSavedCart';
 
 const CartContext = createContext(null);
 
-export function CartProvider({ children }) {
-  const [cartItems, dispatch] = useReducer(
-    cartReducer,
-    initialCart,
-    loadSavedCart
+export function CartProvider({
+  children,
+  storageKey = 'mystore-cart',
+  catalogue
+}) {
+  const [cartItems, dispatch] = useReducer(cartReducer, initialCart, initial =>
+    loadSavedCart(initial, { storageKey, catalogue })
   );
 
   useEffect(() => {
-    localStorage.setItem('mystore-cart', JSON.stringify(cartItems));
-  }, [cartItems]);
+    localStorage.setItem(storageKey, JSON.stringify(cartItems));
+  }, [cartItems, storageKey]);
 
   return (
     <CartContext.Provider value={{ cartItems, dispatch }}>
@@ -30,5 +32,3 @@ export function useCart() {
 
   return context;
 }
-
-// Create context, provide context, use context
