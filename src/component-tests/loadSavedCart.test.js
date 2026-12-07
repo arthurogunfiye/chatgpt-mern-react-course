@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, test, expect, beforeEach, afterEach } from 'vitest';
 import loadSavedCart from '../utils/loadSavedCart';
 
 describe('loadSavedCart', () => {
@@ -99,5 +99,126 @@ describe('loadSavedCart', () => {
 
   afterEach(() => {
     localStorage.removeItem('mystore-cart');
+  });
+});
+
+describe('loadSavedCart() — storage key and catalogue options', () => {
+  const STATIC_KEY = 'mystore-cart';
+  const API_KEY = 'mystore-api-cart';
+
+  // ID 9001 does not exist in testProducts, so it can only be restored
+  // when the custom catalogue is actually used.
+  const makeApiCatalogue = (overrides = {}) => [
+    {
+      id: 9001,
+      name: 'API Desk Lamp',
+      price: 50,
+      category: 'Home',
+      quantity: 10,
+      inStock: true,
+      onSale: false,
+      discount: 0,
+      ...overrides
+    }
+  ];
+
+  beforeEach(() => {
+    localStorage.removeItem(STATIC_KEY);
+    localStorage.removeItem(API_KEY);
+  });
+
+  afterEach(() => {
+    localStorage.removeItem(STATIC_KEY);
+    localStorage.removeItem(API_KEY);
+  });
+
+  test('W9D4-TC-037: with no options, reads mystore-cart and validates against static products', () => {
+    localStorage.setItem(
+      STATIC_KEY,
+      JSON.stringify([
+        { id: 104, quantity: 2 },
+        { id: 9001, quantity: 1 } // not in the static catalogue
+      ])
+    );
+
+    const result = loadSavedCart([]);
+
+    expect(result).toEqual([
+      {
+        id: 104,
+        name: 'Samsung Monitor',
+        price: 116.1,
+        originalPrice: 129,
+        quantity: 2
+      }
+    ]);
+  });
+
+  test('W9D4-TC-038: with a custom storage key, reads mystore-api-cart and not the static cart key', () => {
+    localStorage.setItem(STATIC_KEY, JSON.stringify([{ id: 104, quantity: 2 }]));
+    localStorage.setItem(API_KEY, JSON.stringify([{ id: 104, quantity: 5 }]));
+
+    const result = loadSavedCart([], { storageKey: API_KEY });
+
+    expect(result).toHaveLength(1);
+    expect(result[0].quantity).toBe(5);
+
+    // With nothing under the API key, the static cart must not be used.
+    localStorage.removeItem(API_KEY);
+    const initialCart = [];
+
+    expect(loadSavedCart(initialCart, { storageKey: API_KEY })).toBe(
+      initialCart
+    );
+  });
+
+  test('W9D4-TC-039: restores an API product that exists only in the custom catalogue', () => {
+    localStorage.setItem(API_KEY, JSON.stringify([{ id: 9001, quantity: 2 }]));
+
+    const result = loadSavedCart([], {
+      storageKey: API_KEY,
+      catalogue: makeApiCatalogue()
+    });
+
+    expect(result).toEqual([
+      {
+        id: 9001,
+        name: 'API Desk Lamp',
+        price: 50,
+        originalPrice: 50,
+        quantity: 2
+      }
+    ]);
+
+    // Same saved data without the custom catalogue: 9001 is unknown.
+    expect(loadSavedCart([], { storageKey: API_KEY })).toEqual([]);
+  });
+
+  test('W9D4-TC-040: reconciles quantity and pricing when the API product has reduced stock or a changed price', () => {
+    localStorage.setItem(
+      API_KEY,
+      JSON.stringify([
+        { id: 9001, quantity: 5, price: 999, name: 'Stale Lamp Name' }
+      ])
+    );
+
+    const catalogue = makeApiCatalogue({
+      quantity: 3,
+      price: 60,
+      onSale: true,
+      discount: 25
+    });
+
+    const result = loadSavedCart([], { storageKey: API_KEY, catalogue });
+
+    expect(result).toEqual([
+      {
+        id: 9001,
+        name: 'API Desk Lamp',
+        price: 45,
+        originalPrice: 60,
+        quantity: 3
+      }
+    ]);
   });
 });

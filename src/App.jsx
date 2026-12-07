@@ -53,7 +53,7 @@ export function AppContent({ activeProducts }) {
     const itemInCart = cartItems.find(item => item.id === productId);
     const quantityOfItemInCart = itemInCart ? itemInCart.quantity : 0;
 
-    return product.quantity - quantityOfItemInCart;
+    return Math.max(0, product.quantity - quantityOfItemInCart);
   }
 
   function getCartTotal() {
