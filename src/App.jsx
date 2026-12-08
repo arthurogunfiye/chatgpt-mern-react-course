@@ -11,7 +11,7 @@ import useDebouncedValue from './hooks/useDebouncedValue';
 import useSearchTerm from './hooks/useSearchTerm';
 import selectVisibleProducts from './utils/selectVisibleProducts';
 
-export function AppContent({ activeProducts }) {
+export function AppContent({ activeProducts, currency = 'GBP' }) {
   const { cartItems, dispatch } = useCart();
   const { searchTerm, updateSearch, clearSearch } = useSearchTerm();
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
@@ -130,6 +130,7 @@ export function AppContent({ activeProducts }) {
           allProducts={activeProducts}
           onAddToCart={handleAddToCart}
           getAvailableQuantity={getAvailableQuantity}
+          currency={currency}
         />
         <CartSummary
           cartItems={cartItems}
@@ -139,6 +140,7 @@ export function AppContent({ activeProducts }) {
           onDecreaseQty={decreaseCartItemQuantity}
           removeFromCart={removeFromCart}
           getAvailableQuantity={getAvailableQuantity}
+          currency={currency}
         />
       </main>
       <Footer />

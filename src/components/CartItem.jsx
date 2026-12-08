@@ -5,7 +5,8 @@ const CartItem = ({
   onIncreaseQty,
   onDecreaseQty,
   removeFromCart,
-  canIncrease
+  canIncrease,
+  currency = 'GBP'
 }) => {
   const { id, name, price, quantity } = cartItem;
 
@@ -15,9 +16,11 @@ const CartItem = ({
       <p className='cart-item-subtotal'>
         <span className='item-quantity'>{quantity}</span>
         <span> * </span>
-        <span className='item-price'>{formatPrice(price)}</span>
+        <span className='item-price'>{formatPrice(price, currency)}</span>
         <span> = </span>
-        <span className='item-subtotal'>{formatPrice(quantity * price)}</span>
+        <span className='item-subtotal'>
+          {formatPrice(quantity * price, currency)}
+        </span>
       </p>
       <button
         type='button'

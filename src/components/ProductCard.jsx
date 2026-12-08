@@ -4,7 +4,8 @@ import getSalePrice from '../utils/getSalePrice';
 const ProductCard = ({
   product,
   onAddToCart,
-  availableQuantity = product.quantity
+  availableQuantity = product.quantity,
+  currency = 'GBP'
 }) => {
   const { id, name, price, inStock, category, onSale, discount } = product;
 
@@ -18,14 +19,16 @@ const ProductCard = ({
       <p className='product-category'>Category: {category}</p>
       {onSale ? (
         <p className='product-price'>
-          <s>Original Price: {formatPrice(price)}</s>
+          <s>Original Price: {formatPrice(price, currency)}</s>
         </p>
       ) : (
-        <p className='product-price'>Price: {formatPrice(price)}</p>
+        <p className='product-price'>Price: {formatPrice(price, currency)}</p>
       )}
 
       {onSale && (
-        <p className='discount-price'>Sale Price: {formatPrice(salePrice)}</p>
+        <p className='discount-price'>
+          Sale Price: {formatPrice(salePrice, currency)}
+        </p>
       )}
 
       <p>

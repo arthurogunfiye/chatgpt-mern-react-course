@@ -4,7 +4,8 @@ const ProductCatalogue = ({
   visibleProducts,
   allProducts,
   onAddToCart,
-  getAvailableQuantity
+  getAvailableQuantity,
+  currency = 'GBP'
 }) => {
   if (allProducts.length === 0) {
     return <p>There are no products available.</p>;
@@ -25,6 +26,7 @@ const ProductCatalogue = ({
                   product={product}
                   onAddToCart={onAddToCart}
                   availableQuantity={getAvailableQuantity?.(product.id)}
+                  currency={currency}
                 />
               );
             })}

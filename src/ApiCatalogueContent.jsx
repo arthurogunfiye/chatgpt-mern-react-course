@@ -50,7 +50,7 @@ export default function ApiCatalogueContent() {
       storageKey={CART_STORAGE_KEYS.api}
       catalogue={normalisedProducts}
     >
-      <AppContent activeProducts={normalisedProducts} />
+      <AppContent activeProducts={normalisedProducts} currency='USD' />
     </CartProvider>
   );
 }

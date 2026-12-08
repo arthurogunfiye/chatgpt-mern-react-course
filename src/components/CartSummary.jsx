@@ -1,5 +1,5 @@
-import CartItem from './CartItem';
 import formatPrice from '../utils/formatPrice';
+import CartItem from './CartItem';
 
 const CartSummary = ({
   cartItems,
@@ -8,7 +8,8 @@ const CartSummary = ({
   onIncreaseQty,
   onDecreaseQty,
   removeFromCart,
-  getAvailableQuantity
+  getAvailableQuantity,
+  currency = 'GBP'
 }) => {
   return (
     <section aria-labelledby='cart-heading'>
@@ -26,6 +27,7 @@ const CartSummary = ({
                 onDecreaseQty={onDecreaseQty}
                 removeFromCart={removeFromCart}
                 canIncrease={getAvailableQuantity(cartItem.id) > 0}
+                currency={currency}
               />
             );
           })}
@@ -34,7 +36,7 @@ const CartSummary = ({
 
       <p>
         Total:
-        <strong id='cart-total'>{formatPrice(cartTotal)}</strong>
+        <strong id='cart-total'>{formatPrice(cartTotal, currency)}</strong>
       </p>
 
       {cartItems.length > 0 && (
