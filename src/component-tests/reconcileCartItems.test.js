@@ -144,6 +144,18 @@ describe('reconcileCartItems()', () => {
         { id: 2, name: 'Keyboard', price: 40, originalPrice: 40, quantity: 1 }
       ]);
     });
+
+    test('skips null and undefined catalogue entries without throwing', () => {
+      const catalogueWithGaps = [null, catalogue[1], undefined];
+      const savedItems = [{ id: 2, quantity: 1 }];
+
+      expect(() =>
+        reconcileCartItems(savedItems, catalogueWithGaps)
+      ).not.toThrow();
+      expect(reconcileCartItems(savedItems, catalogueWithGaps)).toEqual([
+        { id: 2, name: 'Keyboard', price: 40, originalPrice: 40, quantity: 1 }
+      ]);
+    });
   });
 
   test('W9D4-TC-036: leaves the original inputs unchanged', () => {
