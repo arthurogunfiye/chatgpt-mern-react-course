@@ -19,6 +19,8 @@ export function AppContent({ activeProducts, currency = 'GBP' }) {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [onSaleOnly, setOnSaleOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState('default');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
 
   function handleAddToCart(productId) {
     const selectedProduct = activeProducts.find(
@@ -73,6 +75,8 @@ export function AppContent({ activeProducts, currency = 'GBP' }) {
     setInStockOnly(false);
     setOnSaleOnly(false);
     setSortOrder('default');
+    setMinPrice('');
+    setMaxPrice('');
   }
 
   function increaseCartItemQuantity(productId) {
@@ -97,12 +101,22 @@ export function AppContent({ activeProducts, currency = 'GBP' }) {
     });
   }
 
+  function onMinPriceChange(minPriceValue) {
+    setMinPrice(minPriceValue);
+  }
+
+  function onMaxPriceChange(maxPriceValue) {
+    setMaxPrice(maxPriceValue);
+  }
+
   const filters = {
     searchTerm: debouncedSearchTerm,
     category,
     inStockOnly,
     onSaleOnly,
-    sortOrder
+    sortOrder,
+    minPrice,
+    maxPrice
   };
 
   const visibleProducts = selectVisibleProducts(activeProducts, filters);
@@ -124,6 +138,11 @@ export function AppContent({ activeProducts, currency = 'GBP' }) {
           onClearFilters={handleClearFilters}
           visibleProducts={visibleProducts}
           allProducts={activeProducts}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          currency={currency}
+          onMinPriceChange={onMinPriceChange}
+          onMaxPriceChange={onMaxPriceChange}
         />
         <ProductCatalogue
           visibleProducts={visibleProducts}

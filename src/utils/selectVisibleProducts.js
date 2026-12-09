@@ -1,4 +1,5 @@
 import getSalePrice from './getSalePrice';
+import filterByPriceRange from './filterByPriceRange';
 
 export default function selectProducts(products, filters) {
   const {
@@ -6,7 +7,9 @@ export default function selectProducts(products, filters) {
     category = 'all',
     inStockOnly = false,
     onSaleOnly = false,
-    sortOrder = 'default'
+    sortOrder = 'default',
+    minPrice = '',
+    maxPrice = ''
   } = filters;
 
   const normalisedSearchTerm = searchTerm.trim().toLowerCase();
@@ -25,21 +28,28 @@ export default function selectProducts(products, filters) {
     return matchesSearch && matchesCategory && matchesStock && matchesSale;
   });
 
+  const priceFilteredProducts = filterByPriceRange(filteredProducts, {
+    minPrice,
+    maxPrice
+  });
+
   if (sortOrder === 'price-asc') {
-    return [...filteredProducts].sort(
+    return [...priceFilteredProducts].sort(
       (a, b) => getSalePrice(a) - getSalePrice(b)
     );
   }
 
   if (sortOrder === 'price-desc') {
-    return [...filteredProducts].sort(
+    return [...priceFilteredProducts].sort(
       (a, b) => getSalePrice(b) - getSalePrice(a)
     );
   }
 
   if (sortOrder === 'a-z') {
-    return [...filteredProducts].sort((a, b) => a.name.localeCompare(b.name));
+    return [...priceFilteredProducts].sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
   }
 
-  return filteredProducts;
+  return priceFilteredProducts;
 }

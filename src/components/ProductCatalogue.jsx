@@ -13,8 +13,8 @@ const ProductCatalogue = ({
 
   return (
     <>
-      <section>
-        <h2>Product Catalogue</h2>
+      <section aria-labelledby='catalogue-heading'>
+        <h2 id='catalogue-heading'>Product Catalogue</h2>
         {visibleProducts.length === 0 ? (
           <p>No products match your search or filters.</p>
         ) : (

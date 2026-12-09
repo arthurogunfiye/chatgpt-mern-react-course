@@ -4,7 +4,7 @@ export async function fetchProducts(signal) {
   //   'https://dummyjson.com/products?limit=8&skip=1000'
   // );
 
-  const response = await fetch('https://dummyjson.com/products?limit=16', {
+  const response = await fetch('https://dummyjson.com/products?limit=30', {
     signal
   });
 

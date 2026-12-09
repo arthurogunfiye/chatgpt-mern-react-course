@@ -11,7 +11,12 @@ const ProductFilters = ({
   onSortChange,
   onClearFilters,
   visibleProducts,
-  allProducts
+  allProducts,
+  minPrice,
+  maxPrice,
+  onMinPriceChange,
+  onMaxPriceChange,
+  currency = 'GBP'
 }) => {
   const categories = [
     ...new Set(allProducts.map(product => product.category).filter(Boolean))
@@ -65,6 +70,26 @@ const ProductFilters = ({
         <option value='price-desc'>Price: High to Low</option>
         <option value='a-z'>A-Z</option>
       </select>
+
+      <label htmlFor='min-price'>Minimum price ({currency})</label>
+      <input
+        id='min-price'
+        type='number'
+        min='0'
+        step='0.01'
+        value={minPrice}
+        onChange={event => onMinPriceChange(event.target.value)}
+      />
+
+      <label htmlFor='max-price'>Maximum price ({currency})</label>
+      <input
+        id='max-price'
+        type='number'
+        min='0'
+        step='0.01'
+        value={maxPrice}
+        onChange={event => onMaxPriceChange(event.target.value)}
+      />
 
       <button type='button' onClick={onClearFilters}>
         Clear Filters
