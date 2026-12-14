@@ -1,31 +1,7 @@
-import express from 'express';
+import app from './app.js';
+import productsRouter from './routes/products.js';
 
-const app = express();
 const PORT = 4000;
-
-const products = [
-  {
-    id: 'p101',
-    name: 'Gaming Mouse',
-    category: 'accessories',
-    price: 48,
-    quantity: 2
-  },
-  {
-    id: 'p102',
-    name: 'Keyboard',
-    category: 'accessories',
-    price: 30,
-    quantity: 10
-  },
-  {
-    id: 'p103',
-    name: 'Monitor',
-    category: 'displays',
-    price: 100,
-    quantity: 8
-  }
-];
 
 app.use((req, res, next) => {
   console.log(`Request Method: ${req.method}, Request Path: ${req.path}`);
@@ -33,6 +9,8 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
+
+app.use('/api/products', productsRouter);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -46,38 +24,6 @@ app.get('/api/info', (req, res) => {
     name: 'MyStore API',
     version: '1.0.0',
     environment: 'development'
-  });
-});
-
-app.get('/api/products', (req, res) => {
-  const category = req.query.category;
-  if (!category) return res.json({ data: products, count: products.length });
-
-  const matchingProducts = products.filter(
-    product => product.category === category
-  );
-
-  res.status(200).json({
-    data: matchingProducts,
-    count: matchingProducts.length
-  });
-});
-
-app.get('/api/products/:id', (req, res) => {
-  const { id } = req.params;
-
-  const requestedProduct = products.find(product => product.id === id);
-
-  if (!requestedProduct) {
-    return res.status(404).json({
-      error: 'PRODUCT_NOT_FOUND',
-      message: `Product with ID ${id} not found`
-    });
-  }
-
-  res.status(200).json({
-    message: `Product with id ${id} retrieved successfully`,
-    data: requestedProduct
   });
 });
 
