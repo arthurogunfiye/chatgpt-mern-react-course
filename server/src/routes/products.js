@@ -116,4 +116,21 @@ router.patch('/:id', (req, res) => {
   });
 });
 
+router.delete('/:id', (req, res) => {
+  const { id } = req.params;
+
+  const index = products.findIndex(product => product.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({
+      error: 'PRODUCT_NOT_FOUND',
+      message: `Product with ID ${id} not found`
+    });
+  }
+
+  products.splice(index, 1);
+
+  res.sendStatus(204);
+});
+
 export default router;
