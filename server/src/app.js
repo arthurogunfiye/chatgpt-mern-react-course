@@ -42,4 +42,14 @@ app.post('/api/echo', (req, res) => {
   });
 });
 
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: 'INVALID_JSON',
+      message: 'Malformed JSON request body'
+    });
+  }
+  next(err);
+});
+
 export default app;
