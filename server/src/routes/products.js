@@ -87,4 +87,33 @@ router.post('/', (req, res) => {
   });
 });
 
+router.patch('/:id', (req, res) => {
+  const { id } = req.params;
+
+  const requestedProduct = products.find(product => product.id === id);
+
+  if (!requestedProduct) {
+    return res.status(404).json({
+      error: 'PRODUCT_NOT_FOUND',
+      message: `Product with ID ${id} not found`
+    });
+  }
+
+  const { quantity } = req.body ?? {};
+
+  if (!Number.isSafeInteger(quantity) || quantity < 0) {
+    return res.status(400).json({
+      error: 'INVALID_QUANTITY',
+      message: 'quantity must be a non-negative safe integer'
+    });
+  }
+
+  requestedProduct.quantity = quantity;
+
+  res.status(200).json({
+    message: 'Product quantity updated successfully',
+    data: requestedProduct
+  });
+});
+
 export default router;
