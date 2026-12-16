@@ -99,7 +99,20 @@ router.patch('/:id', (req, res) => {
     });
   }
 
-  const { quantity } = req.body ?? {};
+  const reqBody = req.body ?? {};
+
+  const reqBodyKeys = Object.keys(reqBody);
+
+  const hasUnsupportedKey = reqBodyKeys.some(key => key !== 'quantity');
+
+  if (hasUnsupportedKey) {
+    return res.status(400).json({
+      error: 'INVALID_PATCH_FIELDS',
+      message: 'Only quantity can be updated'
+    });
+  }
+
+  const { quantity } = reqBody;
 
   if (!Number.isSafeInteger(quantity) || quantity < 0) {
     return res.status(400).json({

@@ -5,6 +5,19 @@ import { products } from '../src/data/products.js';
 
 const originalProducts = structuredClone(products);
 
+const invalidFieldsError = {
+  error: 'INVALID_PATCH_FIELDS',
+  message: 'Only quantity can be updated'
+};
+
+const originalMouse = {
+  id: 'p101',
+  name: 'Gaming Mouse',
+  category: 'accessories',
+  price: 48,
+  quantity: 2
+};
+
 beforeEach(() => {
   products.splice(0, products.length, ...structuredClone(originalProducts));
 });
@@ -57,11 +70,11 @@ describe('Product quantity update API', () => {
     {
       id: 'AUTO-016a',
       label: 'negative number',
-      body: { quantity: -1, price: -1 }
+      body: { quantity: -1 }
     },
-    { id: 'AUTO-016b', label: 'decimal', body: { quantity: 2.5, price: 2.5 } },
-    { id: 'AUTO-016c', label: 'string', body: { quantity: '7', price: '2.5' } },
-    { id: 'AUTO-016d', label: 'null', body: { quantity: null, price: null } },
+    { id: 'AUTO-016b', label: 'decimal', body: { quantity: 2.5 } },
+    { id: 'AUTO-016c', label: 'string', body: { quantity: '7' } },
+    { id: 'AUTO-016d', label: 'null', body: { quantity: null } },
     { id: 'AUTO-016e', label: 'missing quantity', body: {} }
   ])(
     '$id: rejects $label and leaves the product unchanged',
@@ -88,5 +101,61 @@ describe('Product quantity update API', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.quantity).toBe(7);
+  });
+
+  test('AUTO-024: rejects quantity submitted with a manipulated price', async () => {
+    const response = await request(app).patch('/api/products/p101').send({
+      quantity: 7,
+      price: 0.01
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual(invalidFieldsError);
+
+    const getProductResponse = await request(app).get('/api/products/p101');
+
+    expect(getProductResponse.body.data).toEqual(originalMouse);
+  });
+
+  test('AUTO-025: rejects quantity and manipulated ID submitted together', async () => {
+    const response = await request(app).patch('/api/products/p101').send({
+      quantity: 7,
+      id: 'p999'
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual(invalidFieldsError);
+
+    const getProductResponse = await request(app).get('/api/products/p101');
+
+    expect(getProductResponse.body.data).toEqual(originalMouse);
+  });
+
+  test('AUTO-026: rejects only price submitted', async () => {
+    const response = await request(app).patch('/api/products/p101').send({
+      price: 0.01
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual(invalidFieldsError);
+
+    const getProductResponse = await request(app).get('/api/products/p101');
+
+    expect(getProductResponse.body.data).toEqual(originalMouse);
+  });
+
+  test('AUTO-027: Accepts valid quantity-only PATCH', async () => {
+    const response = await request(app).patch('/api/products/p101').send({
+      quantity: 7
+    });
+
+    expect(response.status).toBe(200);
+
+    const getProductResponse = await request(app).get('/api/products/p101');
+
+    expect(getProductResponse.body.data).toEqual({
+      ...originalMouse,
+      quantity: 7
+    });
   });
 });
