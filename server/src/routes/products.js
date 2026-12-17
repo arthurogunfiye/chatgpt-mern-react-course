@@ -1,6 +1,10 @@
-import { randomUUID } from 'node:crypto';
 import express from 'express';
+import { randomUUID } from 'node:crypto';
 import { products } from '../data/products.js';
+import {
+  isValidQuantity,
+  validateProductInput
+} from '../validators/productValidation.js';
 
 const router = express.Router();
 
@@ -36,35 +40,28 @@ router.get('/:id', (req, res) => {
   });
 });
 
+router.post('/validate', (req, res) => {
+  const errors = validateProductInput(req.body);
+
+  if (errors.length > 0) {
+    return res.status(422).json({
+      valid: false,
+      errors
+    });
+  }
+
+  res.status(200).json({
+    valid: true,
+    errors: []
+  });
+});
+
 router.post('/', (req, res) => {
   const { name, category, price, quantity } = req.body ?? {};
 
-  if (typeof name !== 'string' || name.trim() === '') {
-    return res.status(400).json({
-      error: 'INVALID_PRODUCT',
-      message: 'Invalid product information'
-    });
-  }
+  const errors = validateProductInput(req.body);
 
-  if (typeof category !== 'string' || category.trim() === '') {
-    return res.status(400).json({
-      error: 'INVALID_PRODUCT',
-      message: 'Invalid product information'
-    });
-  }
-
-  if (price <= 0 || !Number.isFinite(price)) {
-    return res.status(400).json({
-      error: 'INVALID_PRODUCT',
-      message: 'Invalid product information'
-    });
-  }
-
-  if (
-    quantity < 0 ||
-    !Number.isFinite(quantity) ||
-    !Number.isSafeInteger(quantity)
-  ) {
+  if (errors.length > 0) {
     return res.status(400).json({
       error: 'INVALID_PRODUCT',
       message: 'Invalid product information'
@@ -114,7 +111,7 @@ router.patch('/:id', (req, res) => {
 
   const { quantity } = reqBody;
 
-  if (!Number.isSafeInteger(quantity) || quantity < 0) {
+  if (!isValidQuantity(quantity)) {
     return res.status(400).json({
       error: 'INVALID_QUANTITY',
       message: 'quantity must be a non-negative safe integer'
