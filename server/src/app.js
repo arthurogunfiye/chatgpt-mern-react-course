@@ -42,6 +42,13 @@ app.post('/api/echo', (req, res) => {
   });
 });
 
+app.use((req, res) => {
+  res.status(404).json({
+    error: 'ROUTE_NOT_FOUND',
+    message: `Cannot ${req.method} ${req.path}`
+  });
+});
+
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({
