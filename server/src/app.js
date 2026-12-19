@@ -1,5 +1,6 @@
 import express from 'express';
 import productsRouter from './routes/products.js';
+import apiErrorHandler from './middleware/apiErrorHandler.js';
 
 const app = express();
 
@@ -49,14 +50,6 @@ app.use((req, res) => {
   });
 });
 
-app.use((err, req, res, next) => {
-  if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({
-      error: 'INVALID_JSON',
-      message: 'Malformed JSON request body'
-    });
-  }
-  next(err);
-});
+app.use(apiErrorHandler);
 
 export default app;
