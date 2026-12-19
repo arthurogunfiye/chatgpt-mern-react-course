@@ -72,7 +72,7 @@ describe('Product creation API', () => {
   test('AUTO-009: invalid input never changes the catalogue', async () => {
     const response1 = await request(app).get('/api/products');
     const count = response1.body.count;
-    expect(count).toBe(3);
+    expect(count).toBe(19);
 
     const response2 = await request(app)
       .post('/api/products')
@@ -89,13 +89,13 @@ describe('Product creation API', () => {
 
     const response4 = await request(app).get('/api/products');
     const newCount = response4.body.count;
-    expect(newCount).toBe(3);
+    expect(newCount).toBe(19);
   });
 
   test('AUTO-010: zero quantity and test isolation', async () => {
     const response1 = await request(app).get('/api/products');
     const count = response1.body.count;
-    expect(count).toBe(3);
+    expect(count).toBe(19);
 
     const response2 = await request(app)
       .post('/api/products')
@@ -106,7 +106,7 @@ describe('Product creation API', () => {
 
     const response3 = await request(app).get('/api/products');
     const newCount = response3.body.count;
-    expect(newCount).toBe(4);
+    expect(newCount).toBe(20);
   });
 
   test('AUTO-011: Catalogue is reset after AUTO-010 adds a product', async () => {
@@ -114,7 +114,7 @@ describe('Product creation API', () => {
 
     expect(response.status).toBe(200);
 
-    expect(response.body.data).toHaveLength(3);
+    expect(response.body.data).toHaveLength(19);
     expect(response.body.count).toBe(response.body.data.length);
   });
 });

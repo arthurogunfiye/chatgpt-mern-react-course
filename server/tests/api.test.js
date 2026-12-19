@@ -26,12 +26,12 @@ describe('MyStore API', () => {
     });
   });
 
-  test('GET /api/products returns HTTP 200 and 3 products', async () => {
+  test('GET /api/products returns HTTP 200 and 19 products', async () => {
     const response = await request(app).get('/api/products');
 
     expect(response.status).toBe(200);
 
-    expect(response.body.data).toHaveLength(3);
+    expect(response.body.data).toHaveLength(19);
     expect(response.body.count).toBe(response.body.data.length);
   });
 

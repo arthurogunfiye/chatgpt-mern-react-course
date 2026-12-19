@@ -49,7 +49,7 @@ describe('CORS policy', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data).toBeInstanceOf(Array);
-    expect(response.body.data).toHaveLength(3);
+    expect(response.body.data).toHaveLength(19);
     expect(response.body.count).toBe(response.body.data.length);
     expect(response.headers['access-control-allow-origin']).toBeUndefined();
   });

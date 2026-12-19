@@ -29,10 +29,29 @@ describe('Product deletion API', () => {
     expect(deleteResponse.status).toBe(204);
 
     const listProductsResponse = await request(app).get('/api/products');
-    expect(listProductsResponse.body.count).toBe(2);
+    expect(listProductsResponse.body.count).toBe(18);
 
     const ids = listProductsResponse.body.data.map(p => p.id);
-    expect(ids).toEqual(['p101', 'p103']);
+    expect(ids).toEqual([
+      'p101',
+      'p103',
+      'p104',
+      'p105',
+      'p106',
+      'p107',
+      'p108',
+      'p109',
+      'p110',
+      'p111',
+      'p112',
+      'p113',
+      'p114',
+      'p115',
+      'p116',
+      'p117',
+      'p118',
+      'p119'
+    ]);
     expect(listProductsResponse.body.data).toEqual(
       originalProducts.filter(product => product.id !== 'p102')
     );
@@ -44,7 +63,7 @@ describe('Product deletion API', () => {
     expect(deleteResponse.body.error).toBe('PRODUCT_NOT_FOUND');
 
     const listProductsResponse = await request(app).get('/api/products');
-    expect(listProductsResponse.body.count).toBe(3);
+    expect(listProductsResponse.body.count).toBe(19);
     expect(listProductsResponse.body.data).toEqual(originalProducts);
   });
 

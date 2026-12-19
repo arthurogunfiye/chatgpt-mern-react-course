@@ -167,7 +167,23 @@ describe('MyStore product lifecycle and data integrity', () => {
 
     expect(afterFirstDelete.data.map(product => product.id)).toEqual([
       'p101',
-      'p103'
+      'p103',
+      'p104',
+      'p105',
+      'p106',
+      'p107',
+      'p108',
+      'p109',
+      'p110',
+      'p111',
+      'p112',
+      'p113',
+      'p114',
+      'p115',
+      'p116',
+      'p117',
+      'p118',
+      'p119'
     ]);
 
     const secondDelete = await request(app).delete('/api/products/p102');

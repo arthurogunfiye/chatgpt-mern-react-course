@@ -25,7 +25,7 @@ describe('Malformed JSON', () => {
   test('B-TC-001: malformed JSON to products', async () => {
     const response1 = await request(app).get('/api/products');
     const count1 = response1.body.count;
-    expect(count1).toBe(3);
+    expect(count1).toBe(19);
 
     const response = await request(app)
       .post('/api/products')
@@ -37,7 +37,7 @@ describe('Malformed JSON', () => {
 
     const response2 = await request(app).get('/api/products');
     const count2 = response2.body.count;
-    expect(count2).toBe(3);
+    expect(count2).toBe(19);
   });
 
   test('B-TC-002: malformed JSON to echo', async () => {
@@ -60,7 +60,7 @@ describe('Malformed JSON', () => {
 
     const response2 = await request(app).get('/api/products');
     const count = response2.body.count;
-    expect(count).toBe(3);
+    expect(count).toBe(19);
   });
 
   test('B-TC-004: recovery after a malformed request', async () => {
@@ -82,7 +82,7 @@ describe('Malformed JSON', () => {
     expect(response2.body.data.id).toEqual(expect.any(String));
 
     const response3 = await request(app).get('/api/products');
-    expect(response3.body.count).toBe(4);
+    expect(response3.body.count).toBe(20);
 
     const id = response2.body.data.id;
     const response4 = await request(app).get(`/api/products/${id}`);

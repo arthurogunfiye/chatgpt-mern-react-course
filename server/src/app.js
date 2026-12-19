@@ -6,10 +6,10 @@ import { corsOptions } from './middleware/corsOptions.js';
 
 const app = express();
 
-app.use((req, res, next) => {
-  console.log(`Request Method: ${req.method}, Request Path: ${req.path}`);
-  next();
-});
+// app.use((req, res, next) => {
+//   console.log(`Request Method: ${req.method}, Request Path: ${req.path}`);
+//   next();
+// });
 
 app.use(cors(corsOptions));
 
