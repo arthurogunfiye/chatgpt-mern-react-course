@@ -1,6 +1,8 @@
 import express from 'express';
 import productsRouter from './routes/products.js';
 import apiErrorHandler from './middleware/apiErrorHandler.js';
+import cors from 'cors';
+import { corsOptions } from './middleware/corsOptions.js';
 
 const app = express();
 
@@ -8,6 +10,8 @@ app.use((req, res, next) => {
   console.log(`Request Method: ${req.method}, Request Path: ${req.path}`);
   next();
 });
+
+app.use(cors(corsOptions));
 
 app.use(express.json());
 
