@@ -67,6 +67,19 @@ describe('normaliseBackendProduct', () => {
   });
 
   it.each([
+    ['false with a valid discount', { onSale: false, discount: 15 }, true, 15],
+    ['true with no discount', { onSale: true, discount: 0 }, false, 0]
+  ])(
+    'W10D3-REG-002: derives onSale from discount, ignoring a supplied flag (%s)',
+    (_label, overrides, expectedOnSale, expectedDiscount) => {
+      const result = normaliseBackendProduct(makeBackendProduct(overrides));
+
+      expect(result.onSale).toBe(expectedOnSale);
+      expect(result.discount).toBe(expectedDiscount);
+    }
+  );
+
+  it.each([
     ['missing', undefined],
     ['null', null],
     ['NaN', NaN],
