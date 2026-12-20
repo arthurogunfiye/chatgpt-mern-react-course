@@ -329,4 +329,37 @@ describe('Backend catalogue integration', () => {
       screen.queryByRole('heading', { level: 3, name: 'Backend Notebook' })
     ).not.toBeInTheDocument();
   });
+
+  // The `catch` block needs its own `ignore` check: without it, a late failure
+  // would replace a working catalogue with the error message.
+  test('W10D3-INT-006 (supplementary): a late failure from a cleaned-up effect is ignored', async () => {
+    const obsoleteRequest = createDeferred();
+    const currentRequest = createDeferred();
+    loadBackendCatalogue
+      .mockReturnValueOnce(obsoleteRequest.promise)
+      .mockReturnValueOnce(currentRequest.promise);
+
+    render(
+      <StrictMode>
+        <BackendCatalogueContent />
+      </StrictMode>
+    );
+    expect(loadBackendCatalogue).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      currentRequest.resolve(backendProducts);
+    });
+    await findProductCard('Backend Mouse');
+
+    await act(async () => {
+      obsoleteRequest.reject(new Error('Failed to fetch'));
+    });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Retry' })
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(getCartSection()).toBeInTheDocument();
+  });
 });
