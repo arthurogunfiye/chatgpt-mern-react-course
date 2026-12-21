@@ -5,6 +5,11 @@ function isNonBlankString(value) {
   return typeof value === 'string' && value.trim() !== '';
 }
 
+function hasUniqueProductIds(products) {
+  const uniqueIds = new Set(products.map(product => product.id));
+  return uniqueIds.size === products.length;
+}
+
 function isValidBackendProduct(product) {
   if (!product || typeof product !== 'object' || Array.isArray(product))
     return false;
@@ -29,7 +34,8 @@ export async function loadBackendCatalogue() {
     !response ||
     !Array.isArray(response.data) ||
     response.count !== response.data.length ||
-    !response.data.every(isValidBackendProduct)
+    !response.data.every(isValidBackendProduct) ||
+    !hasUniqueProductIds(response.data)
   ) {
     throw new Error('Invalid MyStore backend catalogue response');
   }
