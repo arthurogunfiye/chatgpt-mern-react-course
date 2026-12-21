@@ -93,4 +93,17 @@ describe('loadBackendCatalogue', () => {
       'Failed to fetch products: 503'
     );
   });
+
+  it('rejects a product with a missing price', async () => {
+    const mouseWithoutPrice = { ...gamingMouse };
+    delete mouseWithoutPrice.price;
+    fetchBackendProducts.mockResolvedValue({
+      data: [mouseWithoutPrice],
+      count: 1
+    });
+
+    await expect(loadBackendCatalogue()).rejects.toThrow(
+      'Invalid MyStore backend catalogue response'
+    );
+  });
 });
