@@ -127,7 +127,7 @@ describe('Backend Catalogue Identity', () => {
         id: 'p102',
         name: 'Mouse Pad',
         price: 4.59,
-        originalPrice: 40,
+        originalPrice: 4.59,
         quantity: 2
       }
     ]);

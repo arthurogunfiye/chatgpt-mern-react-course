@@ -237,4 +237,33 @@ describe('Backend catalogue contract integrity', () => {
       inStock: false
     });
   });
+
+  const invalidCounts = [
+    { label: 'missing', response: { data: [gamingMouse] } },
+    {
+      label: 'a string',
+      response: {
+        data: [gamingMouse],
+        count: '1'
+      }
+    }
+  ];
+
+  test.each(invalidCounts)(
+    'B-TC-018: rejects when count is $label',
+    async ({ response }) => {
+      fetchBackendProducts.mockResolvedValue(response);
+
+      await expectRejected();
+    }
+  );
+
+  test('B-TC-019: missing category is rejected', async () => {
+    const gamingMouseWithoutCategory = { ...gamingMouse };
+    delete gamingMouseWithoutCategory.category;
+
+    mockCatalogue([gamingMouseWithoutCategory]);
+
+    await expectRejected();
+  });
 });
