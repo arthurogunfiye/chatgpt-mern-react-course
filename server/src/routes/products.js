@@ -1,12 +1,18 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { products } from '../data/products.js';
+import assertCatalogueIdentity from '../validators/assertCatalogueIdentity.js';
 import {
   isValidQuantity,
   validateProductInput
 } from '../validators/productValidation.js';
 
 const router = express.Router();
+
+router.use((req, res, next) => {
+  assertCatalogueIdentity(products);
+  next();
+});
 
 router.get('/', (req, res) => {
   const category = req.query.category;
