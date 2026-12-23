@@ -1,6 +1,10 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { products } from '../data/products.js';
+import {
+  findProductById,
+  listProducts
+} from '../repositories/productRepository.js';
 import assertCatalogueIdentity from '../validators/assertCatalogueIdentity.js';
 import {
   isValidQuantity,
@@ -16,11 +20,8 @@ router.use((req, res, next) => {
 
 router.get('/', (req, res) => {
   const category = req.query.category;
-  if (!category) return res.json({ data: products, count: products.length });
 
-  const matchingProducts = products.filter(
-    product => product.category === category
-  );
+  const matchingProducts = listProducts(category);
 
   res.status(200).json({
     data: matchingProducts,
@@ -31,7 +32,7 @@ router.get('/', (req, res) => {
 router.get('/:id', (req, res) => {
   const { id } = req.params;
 
-  const requestedProduct = products.find(product => product.id === id);
+  const requestedProduct = findProductById(id);
 
   if (!requestedProduct) {
     return res.status(404).json({
