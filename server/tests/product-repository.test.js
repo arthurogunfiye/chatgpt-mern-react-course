@@ -3,8 +3,11 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import app from '../src/app.js';
 import { products } from '../src/data/products.js';
 import {
+  createProduct,
+  deleteProductById,
   findProductById,
-  listProducts
+  listProducts,
+  updateProductQuantity
 } from '../src/repositories/productRepository.js';
 
 const originalProducts = structuredClone(products);
@@ -124,4 +127,153 @@ describe('Product repository', () => {
       expect(response.body).toEqual(body);
     }
   );
+
+  test('W10D4-AUTO-020: creates a product', () => {
+    const before = structuredClone(products);
+
+    const input = {
+      name: 'USB-C Hub',
+      category: 'accessories',
+      price: 39.99,
+      quantity: 5
+    };
+
+    const createdProduct = createProduct(input);
+
+    expect(createdProduct).toEqual({ id: expect.any(String), ...input });
+    expect(products).toHaveLength(before.length + 1);
+    expect(products.slice(0, -1)).toEqual(before);
+    expect(products.at(-1)).toBe(createdProduct);
+  });
+
+  test('W10D4-AUTO-021: updates only the requested quantity', () => {
+    const before = structuredClone(products);
+
+    const updated = updateProductQuantity('p101', 7);
+
+    expect(updated).toEqual({ ...before[0], quantity: 7 });
+
+    expect(findProductById('p101').quantity).toBe(7);
+
+    expect(products.filter(p => p.id !== 'p101')).toEqual(
+      before.filter(p => p.id !== 'p101')
+    );
+  });
+
+  test('W10D4-AUTO-022: returns null when updating an unknown product', () => {
+    const before = structuredClone(products);
+
+    expect(updateProductQuantity('p999', 7)).toBeNull();
+    expect(products).toEqual(before);
+  });
+
+  test('W10D4-AUTO-023: deletes a product safely', () => {
+    const before = structuredClone(products);
+
+    const deleted = deleteProductById('p101');
+
+    expect(deleted).toEqual(before[0]);
+    expect(findProductById('p101')).toBeNull();
+    expect(products.filter(p => p.id !== 'p101')).toEqual(
+      before.filter(p => p.id !== 'p101')
+    );
+
+    const afterFirstDelete = structuredClone(products);
+
+    expect(deleteProductById('p101')).toBeNull();
+    expect(products).toEqual(afterFirstDelete);
+  });
+
+  test('W10D4-AUTO-024: POST, GET, PATCH and DELETE retain existing contracts', async () => {
+    const before = structuredClone(products);
+
+    const input = {
+      name: 'USB-C Hub',
+      category: 'accessories',
+      price: 39.99,
+      quantity: 5
+    };
+
+    const created = await request(app).post('/api/products').send(input);
+
+    expect(created.status).toBe(201);
+    expect(created.body).toEqual({
+      message: 'Product created successfully',
+      data: { id: expect.any(String), ...input }
+    });
+
+    const id = created.body.data.id;
+
+    const getProduct = await request(app).get(`/api/products/${id}`);
+
+    expect(getProduct.status).toBe(200);
+    expect(getProduct.body).toEqual({
+      message: `Product with id ${id} retrieved successfully`,
+      data: created.body.data
+    });
+
+    const patchProduct = await request(app)
+      .patch(`/api/products/${id}`)
+      .send({ quantity: 9 });
+
+    expect(patchProduct.status).toBe(200);
+    expect(patchProduct.body).toEqual({
+      message: 'Product quantity updated successfully',
+      data: { ...created.body.data, quantity: 9 }
+    });
+
+    const deleteResponse = await request(app).delete(`/api/products/${id}`);
+    expect(deleteResponse.status).toBe(204);
+    expect(deleteResponse.text).toBe('');
+
+    const notFound = {
+      error: 'PRODUCT_NOT_FOUND',
+      message: `Product with ID ${id} not found`
+    };
+
+    const getProductAfterDelete = await request(app).get(`/api/products/${id}`);
+
+    expect(getProductAfterDelete.status).toBe(404);
+    expect(getProductAfterDelete.body).toEqual(notFound);
+
+    const deleteAgainResponse = await request(app).delete(
+      `/api/products/${id}`
+    );
+    expect(deleteAgainResponse.status).toBe(404);
+    expect(deleteAgainResponse.body).toEqual(notFound);
+
+    expect(products).toEqual(before);
+  });
+
+  test('W10D4-AUTO-025: createProduct does not change its input and ignores extra fields', () => {
+    const input = {
+      name: 'USB-C Hub',
+      category: 'accessories',
+      price: 39.99,
+      quantity: 5,
+      isAdmin: true
+    };
+
+    const inputSnapshot = structuredClone(input);
+
+    const created = createProduct(input);
+
+    expect(input).toEqual(inputSnapshot);
+    expect(created).not.toHaveProperty('isAdmin');
+    expect(created).toEqual({
+      id: expect.any(String),
+      name: 'USB-C Hub',
+      category: 'accessories',
+      price: 39.99,
+      quantity: 5
+    });
+  });
+
+  test('W10D4-AUTO-026: returns null when deleting a product with unknown id', () => {
+    const before = structuredClone(products);
+
+    expect(deleteProductById('p999')).toBeNull();
+
+    expect(products).toEqual(before);
+  });
 });

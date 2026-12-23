@@ -1,9 +1,10 @@
 import express from 'express';
-import { randomUUID } from 'node:crypto';
-import { products } from '../data/products.js';
 import {
+  createProduct,
+  deleteProductById,
   findProductById,
-  listProducts
+  listProducts,
+  updateProductQuantity
 } from '../repositories/productRepository.js';
 import assertCatalogueIdentity from '../validators/assertCatalogueIdentity.js';
 import {
@@ -14,7 +15,7 @@ import {
 const router = express.Router();
 
 router.use((req, res, next) => {
-  assertCatalogueIdentity(products);
+  assertCatalogueIdentity(listProducts());
   next();
 });
 
@@ -76,25 +77,24 @@ router.post('/', (req, res) => {
   }
 
   const newProduct = {
-    id: randomUUID(),
     name: name.trim(),
     category: category.trim(),
     price,
     quantity
   };
 
-  products.push(newProduct);
+  const createdProduct = createProduct(newProduct);
 
   res.status(201).json({
     message: 'Product created successfully',
-    data: newProduct
+    data: createdProduct
   });
 });
 
 router.patch('/:id', (req, res) => {
   const { id } = req.params;
 
-  const requestedProduct = products.find(product => product.id === id);
+  const requestedProduct = findProductById(id);
 
   if (!requestedProduct) {
     return res.status(404).json({
@@ -125,27 +125,25 @@ router.patch('/:id', (req, res) => {
     });
   }
 
-  requestedProduct.quantity = quantity;
+  const updatedProduct = updateProductQuantity(id, quantity);
 
   res.status(200).json({
     message: 'Product quantity updated successfully',
-    data: requestedProduct
+    data: updatedProduct
   });
 });
 
 router.delete('/:id', (req, res) => {
   const { id } = req.params;
 
-  const index = products.findIndex(product => product.id === id);
+  const deletedProduct = deleteProductById(id);
 
-  if (index === -1) {
+  if (deletedProduct === null) {
     return res.status(404).json({
       error: 'PRODUCT_NOT_FOUND',
       message: `Product with ID ${id} not found`
     });
   }
-
-  products.splice(index, 1);
 
   res.sendStatus(204);
 });
