@@ -143,7 +143,8 @@ describe('Product repository', () => {
     expect(createdProduct).toEqual({ id: expect.any(String), ...input });
     expect(products).toHaveLength(before.length + 1);
     expect(products.slice(0, -1)).toEqual(before);
-    expect(products.at(-1)).toBe(createdProduct);
+    expect(products.at(-1)).toEqual(createdProduct);
+    expect(products.at(-1)).not.toBe(createdProduct);
   });
 
   test('W10D4-AUTO-021: updates only the requested quantity', () => {
@@ -275,5 +276,125 @@ describe('Product repository', () => {
     expect(deleteProductById('p999')).toBeNull();
 
     expect(products).toEqual(before);
+  });
+
+  test.each([
+    { label: 'all products', category: undefined },
+    { label: 'a category', category: 'accessories' }
+  ])(
+    'W10D4-AUTO-027: listing $label returns independent objects',
+    ({ category }) => {
+      const before = structuredClone(products);
+
+      const result = listProducts(category);
+
+      result[0].quantity = 100;
+      result[0].name = 'Some random name';
+
+      expect(findProductById('p101')).toEqual(before[0]);
+      expect(products).toEqual(before);
+    }
+  );
+
+  test('W10D4-AUTO-028: returned product cannot mutate storage', () => {
+    const before = structuredClone(products);
+
+    const mouse = findProductById('p101');
+
+    mouse.price = 1;
+    mouse.quantity = 999;
+
+    expect(findProductById('p101')).toEqual(before[0]);
+
+    expect(products).toEqual(before);
+  });
+
+  test('W10D4-AUTO-029: updating a quantity still persists correctly', () => {
+    const before = structuredClone(products);
+
+    const updated = updateProductQuantity('p101', 7);
+
+    expect(updated).toEqual({ ...before[0], quantity: 7 });
+
+    updated.quantity = 999; // change the returned copy
+
+    // Read back: storage shows 7, so it was saved, and not 999, so the copy is detached.
+    expect(findProductById('p101')).toEqual({ ...before[0], quantity: 7 });
+
+    // Unrelated products unchanged:
+    expect(products.filter(p => p.id !== 'p101')).toEqual(
+      before.filter(p => p.id !== 'p101')
+    );
+  });
+
+  test('W10D4-AUTO-030: creating a product returns a detached copy', () => {
+    const input = {
+      name: 'Amazon Fire TV Stick 4K',
+      price: 39.99,
+      category: 'Accessories',
+      quantity: 6
+    };
+
+    const createdProduct = createProduct(input);
+
+    expect(products).toHaveLength(originalProducts.length + 1);
+
+    createdProduct.name = 'Changed';
+    createdProduct.price = 1;
+
+    expect(findProductById(createdProduct.id)).toEqual({
+      id: createdProduct.id,
+      ...input
+    });
+  });
+
+  test('W10D4-AUTO-031: GET/PATCH/DELETE API regression', async () => {
+    const before = structuredClone(products);
+
+    const getProduct = await request(app).get('/api/products/p101');
+
+    expect(getProduct.status).toBe(200);
+    expect(getProduct.body).toEqual({
+      message: 'Product with id p101 retrieved successfully',
+      data: before[0]
+    });
+
+    const patchProduct = await request(app)
+      .patch('/api/products/p101')
+      .send({ quantity: 0 });
+
+    expect(patchProduct.status).toBe(200);
+    expect(patchProduct.body).toEqual({
+      message: 'Product quantity updated successfully',
+      data: { ...before[0], quantity: 0 }
+    });
+
+    const secondGetProduct = await request(app).get('/api/products/p101');
+    expect(secondGetProduct.status).toBe(200);
+    expect(secondGetProduct.body.data.quantity).toBe(0);
+
+    const deleteProduct = await request(app).delete('/api/products/p101');
+
+    expect(deleteProduct.status).toBe(204);
+    expect(deleteProduct.text).toBe('');
+
+    const notFound = {
+      error: 'PRODUCT_NOT_FOUND',
+      message: `Product with ID p101 not found`
+    };
+
+    const getAfterDelete = await request(app).get('/api/products/p101');
+    expect(getAfterDelete.status).toBe(404);
+    expect(getAfterDelete.body).toEqual(notFound);
+
+    const getProductsAfterDelete = await request(app).get(`/api/products`);
+
+    expect(getProductsAfterDelete.status).toBe(200);
+    expect(getProductsAfterDelete.body).toEqual({
+      data: before.filter(p => p.id !== 'p101'),
+      count: before.length - 1
+    });
+
+    expect(products).toEqual(before.filter(p => p.id !== 'p101'));
   });
 });

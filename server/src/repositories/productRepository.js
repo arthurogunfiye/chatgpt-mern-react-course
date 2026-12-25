@@ -2,13 +2,17 @@ import { randomUUID } from 'node:crypto';
 import { products } from '../data/products.js';
 
 export function listProducts(category) {
-  if (!category) return [...products];
+  const matching = category
+    ? products.filter(product => product.category === category)
+    : products;
 
-  return products.filter(product => product.category === category);
+  return matching.map(product => ({ ...product }));
 }
 
 export function findProductById(id) {
-  return products.find(product => product.id === id) ?? null;
+  const product = products.find(product => product.id === id);
+
+  return product ? { ...product } : null;
 }
 
 export function createProduct({ name, category, price, quantity }) {
@@ -16,17 +20,17 @@ export function createProduct({ name, category, price, quantity }) {
 
   products.push(newProduct);
 
-  return newProduct;
+  return { ...newProduct };
 }
 
 export function updateProductQuantity(id, quantity) {
-  const existingProduct = findProductById(id);
+  const storedProduct = products.find(product => product.id === id);
 
-  if (!existingProduct) return null;
+  if (!storedProduct) return null;
 
-  existingProduct.quantity = quantity;
+  storedProduct.quantity = quantity;
 
-  return existingProduct;
+  return { ...storedProduct };
 }
 
 export function deleteProductById(id) {
