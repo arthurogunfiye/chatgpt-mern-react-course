@@ -397,4 +397,26 @@ describe('Product repository', () => {
 
     expect(products).toEqual(before.filter(p => p.id !== 'p101'));
   });
+
+  test('W10D4-REG-001: deleting returns a detached product snapshot', () => {
+    const storedReference = products.find(product => product.id === 'p101');
+
+    const original = structuredClone(storedReference);
+
+    const deleted = deleteProductById('p101');
+
+    // Same product values, different object references.
+    expect(deleted).toEqual(original);
+    expect(deleted).not.toBe(storedReference);
+
+    // Changing the returned object must not
+    // mutate another previously held reference.
+    deleted.price = 1;
+    deleted.quantity = 999;
+
+    expect(storedReference).toEqual(original);
+
+    // The product is no longer in storage.
+    expect(findProductById('p101')).toBeNull();
+  });
 });

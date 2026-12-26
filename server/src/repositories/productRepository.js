@@ -40,5 +40,5 @@ export function deleteProductById(id) {
 
   const [deletedProduct] = products.splice(index, 1);
 
-  return deletedProduct;
+  return { ...deletedProduct };
 }
