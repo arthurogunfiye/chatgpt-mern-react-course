@@ -17,8 +17,8 @@ beforeEach(() => {
 });
 
 describe('Product repository', () => {
-  test('W10D4-AUTO-015: Returns a new array containing all current products', () => {
-    const result = listProducts();
+  test('W10D4-AUTO-015: Returns a new array containing all current products', async () => {
+    const result = await listProducts();
 
     expect(result).not.toBe(products);
     expect(result).toEqual(products);
@@ -27,36 +27,40 @@ describe('Product repository', () => {
     expect(products).toHaveLength(originalProducts.length);
   });
 
-  test('W10D4-AUTO-016: filters by exact, case-sensitive category', () => {
+  test('W10D4-AUTO-016: filters by exact, case-sensitive category', async () => {
     const snapshot = structuredClone(products);
-    const lowercaseIds = listProducts('accessories').map(product => product.id);
+    const listedProducts1 = await listProducts('accessories');
+
+    const lowercaseIds = listedProducts1.map(product => product.id);
 
     expect(lowercaseIds).toEqual(['p101', 'p102']);
 
-    const uppercaseIds = listProducts('Accessories').map(product => product.id);
+    const listedProducts2 = await listProducts('Accessories');
+
+    const uppercaseIds = listedProducts2.map(product => product.id);
 
     expect(uppercaseIds).toEqual(['p105', 'p106', 'p107', 'p115']);
 
     expect(products).toEqual(snapshot);
   });
 
-  test('W10D4-AUTO-017: Returns an empty array without changing stored products', () => {
+  test('W10D4-AUTO-017: Returns an empty array without changing stored products', async () => {
     const snapshot = structuredClone(products);
 
-    const matchingProducts = listProducts('cameras');
+    const matchingProducts = await listProducts('cameras');
 
     expect(matchingProducts).toEqual([]);
     expect(products).toEqual(snapshot);
   });
 
-  test('W10D4-AUTO-018: Returns the correct product, or null for unknown ID', () => {
-    const laptop = findProductById('p104');
+  test('W10D4-AUTO-018: Returns the correct product, or null for unknown ID', async () => {
+    const laptop = await findProductById('p104');
     expect(laptop).toMatchObject({
       id: 'p104',
       name: 'HP EliteBook 8 G1i Laptop'
     });
 
-    const unknownProduct = findProductById('p999');
+    const unknownProduct = await findProductById('p999');
     expect(unknownProduct).toBeNull();
   });
 
@@ -147,14 +151,16 @@ describe('Product repository', () => {
     expect(products.at(-1)).not.toBe(createdProduct);
   });
 
-  test('W10D4-AUTO-021: updates only the requested quantity', () => {
+  test('W10D4-AUTO-021: updates only the requested quantity', async () => {
     const before = structuredClone(products);
 
     const updated = updateProductQuantity('p101', 7);
 
     expect(updated).toEqual({ ...before[0], quantity: 7 });
 
-    expect(findProductById('p101').quantity).toBe(7);
+    const found = await findProductById('p101');
+
+    expect(found.quantity).toBe(7);
 
     expect(products.filter(p => p.id !== 'p101')).toEqual(
       before.filter(p => p.id !== 'p101')
@@ -168,13 +174,13 @@ describe('Product repository', () => {
     expect(products).toEqual(before);
   });
 
-  test('W10D4-AUTO-023: deletes a product safely', () => {
+  test('W10D4-AUTO-023: deletes a product safely', async () => {
     const before = structuredClone(products);
 
     const deleted = deleteProductById('p101');
 
     expect(deleted).toEqual(before[0]);
-    expect(findProductById('p101')).toBeNull();
+    expect(await findProductById('p101')).toBeNull();
     expect(products.filter(p => p.id !== 'p101')).toEqual(
       before.filter(p => p.id !== 'p101')
     );
@@ -283,33 +289,33 @@ describe('Product repository', () => {
     { label: 'a category', category: 'accessories' }
   ])(
     'W10D4-AUTO-027: listing $label returns independent objects',
-    ({ category }) => {
+    async ({ category }) => {
       const before = structuredClone(products);
 
-      const result = listProducts(category);
+      const result = await listProducts(category);
 
       result[0].quantity = 100;
       result[0].name = 'Some random name';
 
-      expect(findProductById('p101')).toEqual(before[0]);
+      expect(await findProductById('p101')).toEqual(before[0]);
       expect(products).toEqual(before);
     }
   );
 
-  test('W10D4-AUTO-028: returned product cannot mutate storage', () => {
+  test('W10D4-AUTO-028: returned product cannot mutate storage', async () => {
     const before = structuredClone(products);
 
-    const mouse = findProductById('p101');
+    const mouse = await findProductById('p101');
 
     mouse.price = 1;
     mouse.quantity = 999;
 
-    expect(findProductById('p101')).toEqual(before[0]);
+    expect(await findProductById('p101')).toEqual(before[0]);
 
     expect(products).toEqual(before);
   });
 
-  test('W10D4-AUTO-029: updating a quantity still persists correctly', () => {
+  test('W10D4-AUTO-029: updating a quantity still persists correctly', async () => {
     const before = structuredClone(products);
 
     const updated = updateProductQuantity('p101', 7);
@@ -319,7 +325,10 @@ describe('Product repository', () => {
     updated.quantity = 999; // change the returned copy
 
     // Read back: storage shows 7, so it was saved, and not 999, so the copy is detached.
-    expect(findProductById('p101')).toEqual({ ...before[0], quantity: 7 });
+    expect(await findProductById('p101')).toEqual({
+      ...before[0],
+      quantity: 7
+    });
 
     // Unrelated products unchanged:
     expect(products.filter(p => p.id !== 'p101')).toEqual(
@@ -327,7 +336,7 @@ describe('Product repository', () => {
     );
   });
 
-  test('W10D4-AUTO-030: creating a product returns a detached copy', () => {
+  test('W10D4-AUTO-030: creating a product returns a detached copy', async () => {
     const input = {
       name: 'Amazon Fire TV Stick 4K',
       price: 39.99,
@@ -342,7 +351,7 @@ describe('Product repository', () => {
     createdProduct.name = 'Changed';
     createdProduct.price = 1;
 
-    expect(findProductById(createdProduct.id)).toEqual({
+    expect(await findProductById(createdProduct.id)).toEqual({
       id: createdProduct.id,
       ...input
     });
@@ -398,7 +407,7 @@ describe('Product repository', () => {
     expect(products).toEqual(before.filter(p => p.id !== 'p101'));
   });
 
-  test('W10D4-REG-001: deleting returns a detached product snapshot', () => {
+  test('W10D4-REG-001: deleting returns a detached product snapshot', async () => {
     const storedReference = products.find(product => product.id === 'p101');
 
     const original = structuredClone(storedReference);
@@ -417,6 +426,6 @@ describe('Product repository', () => {
     expect(storedReference).toEqual(original);
 
     // The product is no longer in storage.
-    expect(findProductById('p101')).toBeNull();
+    expect(await findProductById('p101')).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { products } from '../data/products.js';
 
-export function listProducts(category) {
+export async function listProducts(category) {
   const matching = category
     ? products.filter(product => product.category === category)
     : products;
@@ -9,7 +9,7 @@ export function listProducts(category) {
   return matching.map(product => ({ ...product }));
 }
 
-export function findProductById(id) {
+export async function findProductById(id) {
   const product = products.find(product => product.id === id);
 
   return product ? { ...product } : null;

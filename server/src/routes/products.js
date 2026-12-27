@@ -14,15 +14,15 @@ import {
 
 const router = express.Router();
 
-router.use((req, res, next) => {
-  assertCatalogueIdentity(listProducts());
+router.use(async (req, res, next) => {
+  assertCatalogueIdentity(await listProducts());
   next();
 });
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   const category = req.query.category;
 
-  const matchingProducts = listProducts(category);
+  const matchingProducts = await listProducts(category);
 
   res.status(200).json({
     data: matchingProducts,
@@ -30,10 +30,10 @@ router.get('/', (req, res) => {
   });
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   const { id } = req.params;
 
-  const requestedProduct = findProductById(id);
+  const requestedProduct = await findProductById(id);
 
   if (!requestedProduct) {
     return res.status(404).json({
@@ -91,10 +91,10 @@ router.post('/', (req, res) => {
   });
 });
 
-router.patch('/:id', (req, res) => {
+router.patch('/:id', async (req, res) => {
   const { id } = req.params;
 
-  const requestedProduct = findProductById(id);
+  const requestedProduct = await findProductById(id);
 
   if (!requestedProduct) {
     return res.status(404).json({
