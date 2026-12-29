@@ -1,9 +1,8 @@
-import { createContext, useContext, useReducer, useEffect } from 'react';
+import { useReducer, useEffect } from 'react';
 import { cartReducer, initialCart } from '../reducers/cartReducer';
 import loadSavedCart from '../utils/loadSavedCart';
 import { CART_STORAGE_KEYS } from '../utils/storageKeys';
-
-const CartContext = createContext(null);
+import { CartContext } from './useCart';
 
 export function CartProvider({
   children,
@@ -23,13 +22,4 @@ export function CartProvider({
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart() {
-  const context = useContext(CartContext);
-
-  if (context === null)
-    throw new Error('useCart hook has to be used within CartProvider');
-
-  return context;
 }

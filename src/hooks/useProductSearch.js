@@ -8,6 +8,8 @@ export default function useProductSearch() {
   const [retryCount, setRetryCount] = useState(0);
 
   const retry = () => {
+    setStatus('loading');
+    setError('');
     setRetryCount(prevCount => prevCount + 1);
   };
 
@@ -15,9 +17,6 @@ export default function useProductSearch() {
     let ignore = false;
 
     const controller = new AbortController();
-
-    setStatus('loading');
-    setError('');
 
     async function loadProducts() {
       try {

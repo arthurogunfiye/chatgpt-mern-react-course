@@ -1,6 +1,7 @@
 import { beforeEach, describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { CartProvider, useCart } from '../context/CartContext';
+import { CartProvider } from '../context/CartContext';
+import { useCart } from '../context/useCart';
 import { testProducts } from '../data/sampleProducts';
 import normaliseApiProduct from '../utils/normaliseApiProduct';
 import { CART_STORAGE_KEYS } from '../utils/storageKeys';

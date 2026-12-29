@@ -22,7 +22,7 @@ export default function loadSavedCart(
     const normalisedCart = reconcileCartItems(parsedCart, catalogue);
 
     return normalisedCart;
-  } catch (error) {
+  } catch {
     return initialCart;
   }
 }
