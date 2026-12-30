@@ -134,7 +134,7 @@ describe('Product model validation', () => {
   test('W10D4-AUTO-054: declares a Product ID unique index in the schema metadata', () => {
     const idIndex = Product.schema
       .indexes()
-      .find(([fields]) => Object.keys(fields).join() === 'id');
+      .find(([fields]) => Object.keys(fields).length === 1 && fields.id === 1);
 
     expect(idIndex).toBeDefined();
 
